@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ja">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Voice Experiment – Recording</title>
+<title>Japanese Voice Experiment – Recording</title>
 <style>
 :root{--ink:#1C2230;--muted:#555C6B;--line:#DEDBD2;--bg:#F6F5F1;--card:#FFFFFF;--accent:#1F5F8B;--accent-soft:#E7EFF6;--rec:#B42318}
 *{box-sizing:border-box}
@@ -26,7 +26,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .between{justify-content:space-between}
 .badge{display:inline-block;padding:4px 10px;border-radius:999px;background:var(--accent-soft);color:#163F5C;font-weight:600;font-size:14px}
-.word{font-size:56px;font-weight:700;text-align:center;margin:12px 0 4px;letter-spacing:.01em}
+.word{font-size:48px;font-weight:700;text-align:center;margin:12px 0 4px;letter-spacing:.01em}
 .cluster{text-align:center;color:var(--muted);margin:0 0 12px}
 .stim{display:flex;flex-direction:column;align-items:center;gap:12px;margin:8px 0 4px}
 video{width:100%;max-width:560px;border-radius:12px;background:#111}
@@ -65,8 +65,8 @@ fieldset.q label{display:flex;align-items:center;gap:8px;min-height:40px}
 </head>
 <body>
 <header><div class="wrap">
-<h1>Voice Experiment · Recording</h1>
-<p class="muted">音声実験 録音サイト · Researcher: Eri Kondo</p>
+<h1>Japanese Voice Experiment · Recording</h1>
+<p class="muted">日本語音声実験 録音サイト（日本語学習者用） · Researcher: Eri Kondo</p>
 </div></header>
 
 <main class="wrap">
@@ -75,7 +75,7 @@ fieldset.q label{display:flex;align-items:center;gap:8px;min-height:40px}
 <!-- Start: choose speaker -->
 <section id="start">
 <h2 style="margin-top:16px">Who is recording now?</h2>
-<p class="muted" style="margin:-6px 0 14px">Record in pairs: one speaker and one assistant. The assistant plays the material, the speaker says the word.</p>
+<p class="muted" style="margin:-6px 0 14px">Record in pairs: one speaker and one assistant. The assistant plays the material, the speaker says the word. ふたりで録音します。</p>
 <div class="grid" id="speakers"></div>
 <div id="nativeSection" style="margin-top:28px">
 <h2>Model voice · native speaker</h2>
@@ -156,11 +156,10 @@ fieldset.q label{display:flex;align-items:center;gap:8px;min-height:40px}
 <div class="bar" aria-hidden="true"><i id="percBar" style="width:0"></i></div>
 
 <div id="percIntro" class="card" style="margin-top:16px">
-<span class="badge">STEP 3 · Listening test · 知覚実験（ar）</span>
+<span class="badge">STEP 3 · Listening test · 知覚実験（長短・促音・アクセント）</span>
 <h2 style="margin-top:12px">Listen and choose</h2>
 <ul style="margin:0 0 12px;padding-left:20px">
-<li><b>Part 1.</b> You hear one word. Choose the word you heard (for example <i>cart</i> or <i>cat</i>).</li>
-<li><b>Part 2.</b> You hear a word such as <i>car</i>. Choose whether you heard an <b>R sound</b> at the end.</li>
+<li>You hear one Japanese word. Choose the word you heard: for example <i>おばさん</i> or <i>おばあさん</i>, <i>きて</i> or <i>きって</i>, <i>あめ（雨）</i> or <i>あめ（飴）</i>.</li>
 <li>Use headphones if you can. Each word can be played up to <span id="maxPlays"></span> times.</li>
 <li>Answer as quickly and accurately as you can. There are no scores until the end.</li>
 </ul>
@@ -196,36 +195,38 @@ fieldset.q label{display:flex;align-items:center;gap:8px;min-height:40px}
 </div>
 <form id="surveyForm" class="card" novalidate>
 <span class="badge">Survey · アンケート</span>
-<h2 style="margin-top:12px">About you and your English</h2>
-<p class="muted" style="margin-top:-6px">About 5 minutes. A parent may help a younger speaker. Your name is not asked.</p>
+<h2 style="margin-top:12px">About you and your Japanese</h2>
+<p class="muted" style="margin-top:-6px">About 5 minutes. Your name is not asked. 名前は聞きません。</p>
 <div class="q"><label for="q_age">1. Age</label><input id="q_age" name="age" type="number" min="5" max="99" inputmode="numeric"></div>
 <div class="q"><label for="q_gender">2. Gender</label><select id="q_gender" name="gender"><option value="">Choose</option><option>Female</option><option>Male</option><option>Other</option><option>Prefer not to say</option></select></div>
-<div class="q"><label for="q_l1">3. First language(s)</label><input id="q_l1" name="first_language" type="text" placeholder="e.g. Hindi"></div>
-<div class="q"><label for="q_other">4. Other languages you speak</label><input id="q_other" name="other_languages" type="text" placeholder="e.g. English, Bhojpuri"></div>
-<div class="q"><label for="q_start">5. Age when you started learning English</label><input id="q_start" name="english_start_age" type="number" min="0" max="99" inputmode="numeric"></div>
-<div class="q"><label for="q_school">6. Main language of teaching at your school</label><select id="q_school" name="school_language"><option value="">Choose</option><option>English</option><option>Hindi</option><option>Both</option><option>Other</option></select></div>
-<fieldset class="q"><legend>7. How often do you use English in daily life?</legend>
-<label><input type="radio" name="english_use" value="1"> Almost never</label><label><input type="radio" name="english_use" value="2"> Sometimes</label><label><input type="radio" name="english_use" value="3"> Often</label><label><input type="radio" name="english_use" value="4"> Every day</label></fieldset>
-<fieldset class="q"><legend>8. Which English do you hear most (TV, films, videos)?</legend>
-<label><input type="radio" name="english_media" value="indian"> Indian English</label><label><input type="radio" name="english_media" value="british"> British English</label><label><input type="radio" name="english_media" value="american"> American English</label><label><input type="radio" name="english_media" value="mixed"> Mixed / not sure</label></fieldset>
-<fieldset class="q"><legend>9. Rate your English (1 = weak, 5 = very good)</legend>
+<div class="q"><label for="q_l1">3. First language(s)</label><input id="q_l1" name="first_language" type="text" placeholder="e.g. Hindi, English"></div>
+<div class="q"><label for="q_other">4. Other languages you speak</label><input id="q_other" name="other_languages" type="text"></div>
+<div class="q"><label for="q_start">5. Age when you started learning Japanese</label><input id="q_start" name="japanese_start_age" type="number" min="0" max="99" inputmode="numeric"></div>
+<div class="q"><label for="q_years">6. How many years have you studied Japanese?</label><input id="q_years" name="japanese_years" type="number" min="0" max="80" step="0.5" inputmode="decimal"></div>
+<fieldset class="q"><legend>7. JLPT level (highest passed)</legend>
+<label><input type="radio" name="jlpt" value="none"> None</label><label><input type="radio" name="jlpt" value="N5"> N5</label><label><input type="radio" name="jlpt" value="N4"> N4</label><label><input type="radio" name="jlpt" value="N3"> N3</label><label><input type="radio" name="jlpt" value="N2"> N2</label><label><input type="radio" name="jlpt" value="N1"> N1</label></fieldset>
+<fieldset class="q"><legend>8. Where did you mainly learn Japanese?</legend>
+<label><input type="radio" name="learned_where" value="school"> School or university</label><label><input type="radio" name="learned_where" value="language-school"> Language school</label><label><input type="radio" name="learned_where" value="online"> Online / self-study</label><label><input type="radio" name="learned_where" value="japan"> Living in Japan</label></fieldset>
+<div class="q"><label for="q_japan">9. Total time you have lived in Japan (months; 0 if never)</label><input id="q_japan" name="months_in_japan" type="number" min="0" max="999" inputmode="numeric"></div>
+<fieldset class="q"><legend>10. How often do you use Japanese?</legend>
+<label><input type="radio" name="japanese_use" value="1"> Almost never</label><label><input type="radio" name="japanese_use" value="2"> Sometimes</label><label><input type="radio" name="japanese_use" value="3"> Often</label><label><input type="radio" name="japanese_use" value="4"> Every day</label></fieldset>
+<fieldset class="q"><legend>11. Rate your Japanese (1 = weak, 5 = very good)</legend>
 <div class="scale"><span>Pronunciation</span><select name="self_pronunciation" aria-label="Pronunciation"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
-<div class="scale"><span>Listening</span><select name="self_listening" aria-label="Listening"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div></fieldset>
-<fieldset class="q"><legend>10. How difficult was each STEP? (1 = easy, 5 = very difficult)</legend>
+<div class="scale"><span>Listening</span><select name="self_listening" aria-label="Listening"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
+<div class="scale"><span>Pitch accent</span><select name="self_accent" aria-label="Pitch accent"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div></fieldset>
+<fieldset class="q"><legend>12. How difficult was each STEP? (1 = easy, 5 = very difficult)</legend>
 <div class="scale"><span>STEP 1 · Words: text &amp; audio</span><select name="diff_step1" aria-label="STEP 1 difficulty"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
 <div class="scale"><span>STEP 2 · Words: animations</span><select name="diff_step2" aria-label="STEP 2 difficulty"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
 <div class="scale"><span>STEP 3 · Listening test</span><select name="diff_step3" aria-label="STEP 3 difficulty"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
 <div class="scale"><span>STEP 4 · Listen only</span><select name="diff_step4" aria-label="STEP 4 difficulty"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
 <div class="scale"><span>STEP 5 · Phrases &amp; sentences</span><select name="diff_step5" aria-label="STEP 5 difficulty"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div></fieldset>
-<div class="q"><label for="q_hard">11. Which words or sounds were hardest?</label><input id="q_hard" name="hardest_items" type="text" placeholder="e.g. strong, -tion, must have bought"></div>
-<fieldset class="q"><legend>12. Did you know these Japanese words before? (tsukue, kitte, kyūri)</legend>
-<label><input type="radio" name="knew_japanese" value="none"> None</label><label><input type="radio" name="knew_japanese" value="some"> Some</label><label><input type="radio" name="knew_japanese" value="all"> All</label></fieldset>
-<fieldset class="q"><legend>13. Where did you record?</legend>
+<div class="q"><label for="q_hard">13. Which words or sounds were hardest?</label><input id="q_hard" name="hardest_items" type="text" placeholder="e.g. きって, おばあさん, あめ（雨）"></div>
+<fieldset class="q"><legend>14. Where did you record?</legend>
 <label><input type="radio" name="environment" value="quiet"> Quiet room</label><label><input type="radio" name="environment" value="some-noise"> Some noise</label><label><input type="radio" name="environment" value="noisy"> Noisy</label></fieldset>
-<div class="q"><label for="q_device">14. Phone used (model)</label><input id="q_device" name="device" type="text" placeholder="e.g. iPhone 13, Redmi Note 12"></div>
-<fieldset class="q"><legend>15. Any hearing or speech difficulty?</legend>
+<div class="q"><label for="q_device">15. Phone used (model)</label><input id="q_device" name="device" type="text" placeholder="e.g. iPhone 13, Redmi Note 12"></div>
+<fieldset class="q"><legend>16. Any hearing or speech difficulty?</legend>
 <label><input type="radio" name="hearing_speech" value="no"> No</label><label><input type="radio" name="hearing_speech" value="yes"> Yes</label><label><input type="radio" name="hearing_speech" value="prefer-not"> Prefer not to say</label></fieldset>
-<div class="q"><label for="q_comment">16. Comments</label><textarea id="q_comment" name="comments" rows="3"></textarea></div>
+<div class="q"><label for="q_comment">17. Comments</label><textarea id="q_comment" name="comments" rows="3"></textarea></div>
 <p id="surveyMsg" class="status" role="status"></p>
 <button class="primary" type="submit">Submit survey</button>
 </form>
@@ -275,120 +276,133 @@ fieldset.q label{display:flex;align-items:center;gap:8px;min-height:40px}
 /* ===== 設定 ===== */
 const CONFIG = {
   API_URL: "",          // 例: "https://xxxx.execute-api.ap-northeast-1.amazonaws.com/upload-url"（空ならデモモード）
+  ASSESS_LOCALE: "ja-JP", // 発音評価の言語
   ASSESS_URL: "",       // 発音評価（Azure）: "https://xxxx.execute-api.ap-northeast-1.amazonaws.com/assess"（空なら発音評価なし）
   LISTEN_IN: ["B","L"], // 録音画面に「Listen」ボタンを出すパターン（Aは文字だけの条件なので出さない）
-  VOICE_LANG: "en-GB",  // 見本音声ファイルがないときの読み上げの英語
+  VOICE_LANG: "ja-JP",  // 見本音声ファイルがないときの読み上げ（日本語）
   MEDIA_BASE: "media/", // 見本音声 media/audio/<word>.mp3、調音動画 media/articulation/<cluster>.mp4
   STEP2_SHUFFLE: true   // STEP 2 の C・D・E を話者ごとにシャッフル（プライミングの順番の偏りを防ぐ）
 };
 
 /* 話者と実験番号（エクセルの番号） */
-const SPEAKERS = [
-  { code: "S1", exp: 1, label: "Student · coordinator" },
-  { code: "S2", exp: 2, label: "Mother" },
-  { code: "S3", exp: 3, label: "Younger sister" },
-  { code: "S4", exp: 4, label: "Younger brother" }
+const SPEAKERS = [   // 日本語学習者。人数を変えるときはここに行を足す（コードは J1〜J8、実験番号は 11〜18）
+  { code: "J1", exp: 11, label: "Learner 1 · 学習者1" },
+  { code: "J2", exp: 12, label: "Learner 2 · 学習者2" },
+  { code: "J3", exp: 13, label: "Learner 3 · 学習者3" },
+  { code: "J4", exp: 14, label: "Learner 4 · 学習者4" }
 ];
-/* ネイティブ話者（見本音声を録る人）。リンクに &s=N1 を付けると、この人だけの画面になる */
-const NATIVE = { code: "N1", exp: 0, label: "Native speaker · model voice", native: true };
+/* 日本語母語話者の見本（リンクに ?s=JN を付けたときだけ表示） */
+const NATIVE = { code: "JN", exp: 10, label: "Native speaker · model voice", native: true };
 
 const PATTERNS = {
-  A: { name: "Pattern A · Text", ja: "文字を見て録音", say: "Read the word aloud." },
+  A: { name: "Pattern A · Text", ja: "文字を見て録音", say: "Read the word aloud. 声に出して読んでください。" },
   B: { name: "Pattern B · Audio", ja: "音声を聞いて録音", say: "Play the audio, then say the word." },
   C: { name: "Pattern C · Lips animation", ja: "唇のアニメーションを見て録音", say: "Press ▶ Play and watch the lips. Then say the word." },
   D: { name: "Pattern D · Tongue animation", ja: "舌のアニメーションを見て録音", say: "Press ▶ Play and watch the tongue. Then say the word." },
   E: { name: "Pattern E · Still picture (control)", ja: "静止画を見て録音（統制条件）", say: "Press ▶ Play and look at the picture. Then say the word." },
   N: { name: "Model voice", ja: "ネイティブ見本", say: "Say the item once, clearly and at a natural speed." },
   L: { name: "Listen only", ja: "音声のみを聞いて録音", say: "No text this time. Press ♪ Listen, then say what you heard." },
-  S: { name: "Sentence", ja: "文を読んで録音", say: "Read the sentence aloud at a natural speed." }
+  S: { name: "Sentence", ja: "文を読んで録音", say: "Read the sentence aloud at a natural speed. 自然な速さで読んでください。" }
 };
 
-/* 録音語彙（案）
-   [単語・フレーズ, 対象の音・形, 調音動画のファイル名（あるものだけ）] */
-const PHONEMES = [   // 英語の全音素（イギリス英語44音素）：STEP 1
-  ["put","/p/ consonant"],["bad","/b/ consonant"],["tea","/t/ consonant"],["dog","/d/ consonant"],["key","/k/ consonant"],["get","/ɡ/ consonant"],
-  ["chin","/tʃ/ consonant"],["jam","/dʒ/ consonant"],["fan","/f/ consonant"],["van","/v/ consonant"],["thin","/θ/ consonant"],["this","/ð/ consonant"],
-  ["sun","/s/ consonant"],["zoo","/z/ consonant"],["ship","/ʃ/ consonant"],["vision","/ʒ/ consonant"],["hat","/h/ consonant"],["man","/m/ consonant"],
-  ["net","/n/ consonant"],["sing","/ŋ/ consonant"],["leg","/l/ consonant"],["red","/r/ consonant"],["yes","/j/ consonant"],["wet","/w/ consonant"],
-  ["bee","/iː/ vowel"],["sit","/ɪ/ vowel"],["ten","/e/ vowel"],["cat","/æ/ vowel"],["father","/ɑː/ vowel"],["hot","/ɒ/ vowel"],
-  ["saw","/ɔː/ vowel"],["book","/ʊ/ vowel"],["too","/uː/ vowel"],["cup","/ʌ/ vowel"],["bird","/ɜː/ vowel"],["about","/ə/ vowel"],
-  ["day","/eɪ/ diphthong"],["my","/aɪ/ diphthong"],["boy","/ɔɪ/ diphthong"],["go","/əʊ/ diphthong"],["now","/aʊ/ diphthong"],["near","/ɪə/ diphthong"],
-  ["hair","/eə/ diphthong"],["pure","/ʊə/ diphthong"]
+/* ===== 日本語版の録音語彙（案） =====
+   id   = ファイル名に使うローマ字（例：1A-kitte.wav、見本音声 media/audio/kitte.wav）
+   word = 画面に出す文字（ひらがな。アクセントの対は漢字を添える）
+   say  = 見本音声・読み上げに使う文字（アクセントが正しく出るよう漢字で書く）
+   target = ねらい（画面の小さい字と、スコア画面・記録に残る） */
+const J = (id, word, say, target, extra) => ({ id, word, say, target, lang: "ja-JP", ...(extra || {}) });
+
+/* 1. 母音（短母音5・長母音5） */
+const VOWELS = [
+  J("asa", "あさ", "朝", "/a/ short vowel"), J("isu", "いす", "椅子", "/i/ short vowel"), J("umi", "うみ", "海", "/u/ short vowel"),
+  J("eki", "えき", "駅", "/e/ short vowel"), J("oto", "おと", "音", "/o/ short vowel"),
+  J("obaasan", "おばあさん", "おばあさん", "/aː/ long vowel"), J("ojiisan", "おじいさん", "おじいさん", "/iː/ long vowel"),
+  J("kuuki", "くうき", "空気", "/uː/ long vowel"), J("oneesan", "おねえさん", "お姉さん", "/eː/ long vowel"),
+  J("toori", "とおり", "通り", "/oː/ long vowel")
 ];
-const CLUSTERS = [   // 子音連結：パターンA〜D
-  ["stamp","/st/","st"],["stop","/st/","st"],["test","/st/","st"],["fast","/st/","st"],
-  ["string","/str/","str"],["strong","/str/","str"],
-  ["spoon","/sp/","sp"],["slide","/sl/",""],["plate","/pl/","pl"],["splash","/spl/","spl"],["spray","/spr/","spr"]
+/* 2. 子音（20） */
+const CONSONANTS = [
+  J("kasa", "かさ", "傘", "/k/"), J("gohan", "ごはん", "ご飯", "/ɡ/"), J("sakana", "さかな", "魚", "/s/"), J("zou", "ぞう", "象", "/z/"),
+  J("tako", "たこ", "タコ", "/t/"), J("daikon", "だいこん", "大根", "/d/"), J("namae", "なまえ", "名前", "/n/"), J("hana", "はな", "花", "/h/"),
+  J("hito", "ひと", "人", "/ç/"), J("fune", "ふね", "船", "/ɸ/"), J("basu", "ばす", "バス", "/b/"), J("pan", "ぱん", "パン", "/p/"),
+  J("mado", "まど", "窓", "/m/"), J("yama", "やま", "山", "/j/"), J("ringo", "りんご", "りんご", "/ɾ/ tap"), J("watashi", "わたし", "私", "/w/"),
+  J("tsuki", "つき", "月", "/ts/"), J("shio", "しお", "塩", "/ɕ/"), J("chizu", "ちず", "地図", "/tɕ/"), J("jikan", "じかん", "時間", "/dʑ/")
 ];
-const SYLLABLES = [  // 音節（語末の -tion など）：パターンA・B
-  ["competition","-tion /ʃən/"],["information","-tion /ʃən/"],["education","-tion /ʃən/"],["station","-tion /ʃən/"],
-  ["decision","-sion /ʒən/"],["television","-sion /ʒən/"],
-  ["picture","-ture /tʃə/"],["future","-ture /tʃə/"],
-  ["possible","-ble /bəl/"],["comfortable","-ble /bəl/"]
+/* 3. 特殊拍：促音・撥音・拗音（6） */
+const MORAE = [
+  J("kitte", "きって", "切手", "small っ (geminate)"), J("zasshi", "ざっし", "雑誌", "small っ (geminate)"),
+  J("hon", "ほん", "本", "ん (moraic nasal)"), J("sensei", "せんせい", "先生", "ん + long vowel"),
+  J("kyou", "きょう", "今日", "small ょ (palatal)"), J("ryokou", "りょこう", "旅行", "small ょ + long vowel")
 ];
-const MODALS = [     // 法助動詞＋完了形（モダリティ）：パターンA・B
-  ["must have bought","must have + p.p."],["must have been","must have + p.p."],
-  ["should have gone","should have + p.p."],["could have been","could have + p.p."],
-  ["might have seen","might have + p.p."],["would have done","would have + p.p."]
+/* 4. アクセントの対（3対） */
+const ACCENT = [
+  J("ame-hl", "あめ（雨）", "雨", "pitch accent HL · rain"), J("ame-lh", "あめ（飴）", "飴", "pitch accent LH · candy"),
+  J("hashi-hl", "はし（箸）", "箸", "pitch accent HL · chopsticks"), J("hashi-lh", "はし（橋）", "橋", "pitch accent LH · bridge"),
+  J("kaki-hl", "かき（牡蠣）", "牡蠣", "pitch accent HL · oyster"), J("kaki-lh", "かき（柿）", "柿", "pitch accent LH · persimmon")
 ];
-/* ヒンディー語（母語の基準）と、知らない日本語（初めて聞く語）：STEP 1・3。英語ではないので発音スコアは出さない */
-const HINDI = [
-  { word: "kal", display: "कल (kal)", lang: "hi-IN", target: "Hindi · /k/ unaspirated · tomorrow", noAssess: true },
-  { word: "khana", display: "खाना (khānā)", lang: "hi-IN", target: "Hindi · /kʰ/ aspirated · food", noAssess: true },
-  { word: "tamatar", display: "टमाटर (ṭamāṭar)", lang: "hi-IN", target: "Hindi · /ʈ/ retroflex · tomato", noAssess: true }
+/* 5. STEP 2：アニメーションで見せる語（促音・長母音・撥音） */
+const PRIME_WORDS = [
+  J("kitte", "きって", "切手", "small っ"), J("sakka", "さっか", "作家", "small っ"), J("matte", "まって", "待って", "small っ"),
+  J("motto", "もっと", "もっと", "small っ"), J("zasshi", "ざっし", "雑誌", "small っ"),
+  J("obaasan", "おばあさん", "おばあさん", "long vowel"), J("ojiisan", "おじいさん", "おじいさん", "long vowel"),
+  J("toori", "とおり", "通り", "long vowel"), J("sensei", "せんせい", "先生", "ん + long vowel"), J("hontou", "ほんとう", "本当", "ん + long vowel")
 ];
-const JAPANESE = [
-  { word: "tsukue", display: "つくえ (tsukue)", lang: "ja-JP", target: "Japanese · /ts/ · desk", noAssess: true },
-  { word: "kitte", display: "きって (kitte)", lang: "ja-JP", target: "Japanese · double consonant · stamp", noAssess: true },
-  { word: "kyuuri", display: "きゅうり (kyūri)", lang: "ja-JP", target: "Japanese · /kj/ + long vowel · cucumber", noAssess: true }
+/* 6. STEP 4：録音のあと「どの語に聞こえたか」を選ぶ語 */
+const PAIR_LISTEN = [
+  ["obasan", "おばさん", "おばさん", "short vowel", "おばあさん"], ["obaasan", "おばあさん", "おばあさん", "long vowel", "おばさん"],
+  ["yuki", "ゆき", "雪", "short vowel", "ゆうき"], ["yuuki", "ゆうき", "勇気", "long vowel", "ゆき"],
+  ["kite", "きて", "来て", "no っ", "きって"], ["kitte", "きって", "切手", "small っ", "きて"],
+  ["saka", "さか", "坂", "no っ", "さっか"], ["sakka", "さっか", "作家", "small っ", "さか"]
+].map(([id, word, say, target, other]) => J(id, word, say, target, { choices: [word, other].sort() }));
+const ACCENT_LISTEN = ACCENT.map(t => ({ ...t, choices: ACCENT.filter(x => x.id.split("-")[0] === t.id.split("-")[0]).map(x => x.word) }));
+/* 7. STEP 5：モダリティの句と文 */
+const MODALS = [
+  J("katta-hazu", "かったはずだ", "買ったはずだ", "〜たはずだ (expectation)"),
+  J("itta-kamoshirenai", "いったかもしれない", "行ったかもしれない", "〜かもしれない (possibility)"),
+  J("kaeranakereba-naranai", "かえらなければならない", "帰らなければならない", "〜なければならない (obligation)"),
+  J("tabete-shimatta", "たべてしまった", "食べてしまった", "〜てしまった (completion, regret)"),
+  J("futte-iru-you", "ふっているようだ", "降っているようだ", "〜ようだ (inference)"),
+  J("kuru-rashii", "くるらしい", "来るらしい", "〜らしい (hearsay)")
 ];
-/* STEP 4 の「ar」の語：録音のあと「どの語に聞こえたか」を選ぶ（付属1） */
-const AR_LISTEN = [
-  { word: "cart", target: "ar /ɑː/", choices: ["cart","cat","cut"] }, { word: "cat", target: "/æ/", choices: ["cart","cat","cut"] },
-  { word: "cut", target: "/ʌ/", choices: ["cart","cat","cut"] }, { word: "heart", target: "ar /ɑː/", choices: ["heart","hat","hut"] },
-  { word: "hat", target: "/æ/", choices: ["heart","hat","hut"] }, { word: "hut", target: "/ʌ/", choices: ["heart","hat","hut"] },
-  { word: "park", target: "ar /ɑː/", choices: ["park","pack"] }, { word: "pack", target: "/æ/", choices: ["park","pack"] },
-  { word: "march", target: "ar /ɑː/", choices: ["march","much"] }, { word: "much", target: "/ʌ/", choices: ["march","much"] }
+const SENTENCES = [  // [ID, ひらがな, 漢字かな交じり（見本音声）, ねらい]
+  ["j01", "あたらしい くるまを かった はずです。", "新しい車を買ったはずです。", "〜はずです · long vowel / っ"],
+  ["j02", "あしたは あめが ふる かもしれません。", "明日は雨が降るかもしれません。", "〜かもしれません · accent (雨)"],
+  ["j03", "もっと はやく かえらなければ なりません。", "もっと早く帰らなければなりません。", "〜なければなりません · っ"],
+  ["j04", "きっぷを わすれて しまいました。", "切符を忘れてしまいました。", "〜てしまいました · っ"],
+  ["j05", "おばあさんは がっこうに いった ようです。", "おばあさんは学校に行ったようです。", "〜ようです · long vowel / っ"],
+  ["j06", "せんせいは きょう こない らしいです。", "先生は今日来ないらしいです。", "〜らしいです · ん / ょ"]
 ];
-/* STEP 4 の「rのまね」（付属2）：イギリス英語（rなし）とアメリカ英語（rあり）の見本をまねる */
-const R_IMITATE = [
-  { word: "car", id: "car-gb", accent: "GB", target: "copy the British model (no r)" },
-  { word: "car", id: "car-us", accent: "US", target: "copy the American model (with r)" },
-  { word: "star", id: "star-gb", accent: "GB", target: "copy the British model (no r)" },
-  { word: "star", id: "star-us", accent: "US", target: "copy the American model (with r)" }
-];
-const SENTENCES = [  // STEP 5 の文：[ID, 文, ねらい]
-  ["s01","She must have bought a new car.","must have + p.p. · ar"],
-  ["s02","You should have gone to the station.","should have + p.p. · -tion"],
-  ["s03","It could have been a big decision.","could have + p.p. · -sion"],
-  ["s04","He might have seen the picture on television.","might have + p.p. · -ture · -sion"],
-  ["s05","We would have done the test faster.","would have + p.p. · /st/"],
-  ["s06","Stop the cart near the park.","/st/ · ar"]
-];
-/* 録音の順番：エクセルの順に合わせて並べ替える。Japanese、/s/、/t/ のセットの単語もここに追加する。 */
-const mk = (step, p, list) => list.map(e => Array.isArray(e) ? { step, p, word: e[0], target: e[1], vid: e[2] || "" } : { step, p, vid: "", ...e });
+const STEP1_WORDS = [...VOWELS, ...CONSONANTS, ...MORAE, ...ACCENT];
+const mk = (step, p, list) => list.map(e => ({ step, p, vid: "", ...e }));
 const STEP_LISTS = {
-  1: [...mk(1, "A", [...PHONEMES, ...CLUSTERS, ...SYLLABLES, ...HINDI, ...JAPANESE]),
-      ...mk(1, "B", [...PHONEMES, ...CLUSTERS, ...SYLLABLES, ...HINDI, ...JAPANESE])],                // 単語：全音素＋子音連結＋音節＋ヒンディー語＋日本語
-  2: [...mk(2, "C", CLUSTERS), ...mk(2, "D", CLUSTERS), ...mk(2, "E", CLUSTERS)],                      // 単語：唇・舌のアニメーションと静止画（統制）
-  4: [...mk(4, "L", [...CLUSTERS, ...SYLLABLES, ...HINDI, ...JAPANESE]),                             // 単語：音声のみ（STEP 3 の知覚実験のあと）
-      ...mk(4, "L", AR_LISTEN), ...mk(4, "L", R_IMITATE)],
+  1: [...mk(1, "A", STEP1_WORDS), ...mk(1, "B", STEP1_WORDS)],                                     // 単語：文字・音声
+  2: [...mk(2, "C", PRIME_WORDS), ...mk(2, "D", PRIME_WORDS), ...mk(2, "E", PRIME_WORDS)],           // 唇・舌のアニメーションと静止画（統制）
+  4: [...mk(4, "L", [...PRIME_WORDS, ...MORAE.filter(m => !PRIME_WORDS.some(p => p.id === m.id))]),  // 音声のみ（STEP 3 のあと）
+      ...mk(4, "L", PAIR_LISTEN.map(t => ({ ...t, media: t.id, id: t.id + "-h" }))), ...mk(4, "L", ACCENT_LISTEN.map(t => ({ ...t, media: t.id, id: t.id + "-h" })))],
   5: [...mk(5, "A", MODALS), ...mk(5, "B", MODALS),
-      ...SENTENCES.map(([id, text, target]) => ({ step: 5, p: "S", id, word: text, target, vid: "" }))] // フレーズ・文
+      ...SENTENCES.map(([id, word, say, target]) => ({ step: 5, p: "S", id, word, say, target, lang: "ja-JP", vid: "" }))]
 };
 const TRIALS = STEP_LISTS[1];
-/* ネイティブ見本：各語彙を1回ずつ */
-/* STEP 3 知覚実験（ar）の刺激語 */
-const PERC_PAIRS = {
-  "ar-a": [["cart","cat"],["heart","hat"],["park","pack"],["march","match"],["barn","ban"],["harm","ham"]],  // /ɑː/ vs /æ/
-  "ar-u": [["cart","cut"],["heart","hut"],["bark","buck"],["barn","bun"],["march","much"]]                  // /ɑː/ vs /ʌ/
+/* STEP 3 知覚実験：長短・促音・アクセント（2択） */
+const PERC_ITEMS = {
+  obasan: ["おばさん", "おばさん"], obaasan: ["おばあさん", "おばあさん"], ojisan: ["おじさん", "おじさん"], ojiisan: ["おじいさん", "おじいさん"],
+  biru: ["ビル", "ビル"], biiru: ["ビール", "ビール"], yuki: ["ゆき", "雪"], yuuki: ["ゆうき", "勇気"], tori: ["とり", "鳥"], toori: ["とおり", "通り"],
+  kite: ["きて", "来て"], kitte: ["きって", "切手"], saka: ["さか", "坂"], sakka: ["さっか", "作家"], oto: ["おと", "音"], otto: ["おっと", "夫"],
+  mate: ["まて", "待て"], matte: ["まって", "待って"], ita: ["いた", "いた"], itta: ["いった", "行った"],
+  "ame-hl": ["あめ（雨）", "雨"], "ame-lh": ["あめ（飴）", "飴"], "hashi-hl": ["はし（箸）", "箸"], "hashi-lh": ["はし（橋）", "橋"],
+  "kaki-hl": ["かき（牡蠣）", "牡蠣"], "kaki-lh": ["かき（柿）", "柿"]
 };
-const RHOTIC = ["car","star","park","farm","arm"];  // イギリス式（rなし）とアメリカ式（rあり）
-const PERC_WORDS = [...new Set([...Object.values(PERC_PAIRS).flat(2), ...RHOTIC])];
-const NATIVE_TRIALS = [...[...PHONEMES, ...CLUSTERS, ...SYLLABLES, ...MODALS, ...PERC_WORDS.map(w => [w, "listening test (ar)"])]
-  .filter((e, i, a) => a.findIndex(x => x[0] === e[0]) === i)
-  .map(([w, target]) => ({ step: 0, p: "N", word: w, target, vid: "" })),
-  ...SENTENCES.map(([id, text, target]) => ({ step: 0, p: "N", id, word: text, target, vid: "" }))];
+const PERC_PAIRS = {
+  length: [["obasan","obaasan"],["ojisan","ojiisan"],["biru","biiru"],["yuki","yuuki"],["tori","toori"]],   // 短母音と長母音
+  gem:    [["kite","kitte"],["saka","sakka"],["oto","otto"],["mate","matte"],["ita","itta"]],             // 促音の有無
+  accent: [["ame-hl","ame-lh"],["hashi-hl","hashi-lh"],["kaki-hl","kaki-lh"]]                            // アクセント
+};
+/* ネイティブ見本：各語を1回ずつ（?s=JN で開く） */
+const NATIVE_TRIALS = [...STEP1_WORDS, ...PRIME_WORDS, ...PAIR_LISTEN, ...MODALS,
+  ...Object.entries(PERC_ITEMS).map(([id, [word, say]]) => J(id, word, say, "listening test")),
+  ...SENTENCES.map(([id, word, say, target]) => J(id, word, say, target))]
+  .filter((e, i, a) => a.findIndex(x => x.id === e.id) === i)
+  .map(t => ({ step: 0, p: "N", vid: "", ...t, choices: undefined }));
 let step = 1;
 const step2Cache = {};
 const listFor = (sp, st = step) => {
@@ -483,7 +497,7 @@ async function assessPron(t, wav16){
   $("pronTitle").textContent = "Checking pronunciation…"; $("pronDims").textContent = ""; $("pronWords").textContent = "";
   try {
     const r = await fetch(CONFIG.ASSESS_URL, { method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ speaker: speaker.code, token: TOKEN, filename: fileName(speaker, t), text: t.word, audio: await blobToB64(wav16) }) });
+      body: JSON.stringify({ speaker: speaker.code, token: TOKEN, filename: fileName(speaker, t), text: t.say || t.word, locale: CONFIG.ASSESS_LOCALE, audio: await blobToB64(wav16) }) });
     if (!r.ok) throw new Error("server " + r.status);
     const res = await r.json();
     if (my !== attempt) return;
@@ -531,7 +545,7 @@ function showFeedback(r){
 
 /* ===== 話者の選択画面 ===== */
 function renderStart(){
-  const onlyNative = params.get("s") === "N1" || location.hash === "#native";
+  const onlyNative = params.get("s") === "JN" || location.hash === "#native";
   $("speakers").textContent = ""; $("nativeBox").textContent = "";
   $("speakers").hidden = onlyNative;
   $("nativeSection").hidden = !onlyNative;   /* ネイティブ欄は通常は表示しない（?s=N1 のときだけ） */
@@ -566,7 +580,7 @@ function renderStart(){
       wrap.append(b,
         stepBtn("STEP 1 · Words: text & audio", countDone(sp, STEP_LISTS[1]), STEP_LISTS[1].length, () => { step = 1; startSession(sp); }),
         stepBtn("STEP 2 · Words: animations", countDone(sp, STEP_LISTS[2]), STEP_LISTS[2].length, () => { step = 2; startSession(sp); }),
-        stepBtn("STEP 3 · Listening test", ps.answers.length, percTrials(sp).length, () => startPerc(sp)),
+        stepBtn("STEP 3 · Listening test (length, っ, accent)", ps.answers.length, percTrials(sp).length, () => startPerc(sp)),
         (() => { const percDone = ps.answers.length >= percTrials(sp).length;
           const x = stepBtn(percDone ? "STEP 4 · Listen only" : "STEP 4 · Listen only — after STEP 3", countDone(sp, STEP_LISTS[4]), STEP_LISTS[4].length, () => { step = 4; startSession(sp); });
           x.disabled = !percDone; return x; })(),
@@ -722,10 +736,22 @@ const SEG = {
   r:    { tip:[147,80],  blade:[134,78],  dor:[106,86],  gap:4,  round:6, jaw:2,  mw:28, mh:11, teeth:0, tt:0 },
   V:    { tip:[148,114], blade:[126,112], dor:[96,104],  gap:16, round:0, jaw:10, mw:46, mh:26, teeth:0, tt:0 }
 };
-const SEG_OF = { stamp:["s","t","V"], stop:["s","t","V"], test:["t","V","s","t"], fast:["V","s","t"],
+const SEG_JA = {
+  k: { tip:[150,108], blade:[128,100], dor:[104,80],  gap:6, round:0, jaw:2, mw:44, mh:8,  teeth:0, tt:0 },
+  n: { tip:[162,74],  blade:[143,80],  dor:[104,92],  gap:6, round:0, jaw:3, mw:44, mh:10, teeth:1, tt:1 },
+  R: { tip:[160,78],  blade:[142,84],  dor:[102,94],  gap:7, round:0, jaw:3, mw:44, mh:12, teeth:1, tt:1 }
+};
+Object.assign(SEG, SEG_JA, { m: SEG.p, b: SEG.p, z: SEG.s, sh: SEG.s, j: SEG.t, h: SEG.rest, L: SEG.V });
+const SEG_OF_EN = { stamp:["s","t","V"], stop:["s","t","V"], test:["t","V","s","t"], fast:["V","s","t"],
   string:["s","t","r","V"], strong:["s","t","r","V"], spoon:["s","p","V"], slide:["s","l","V"],
   plate:["p","l","V"], splash:["s","p","l","V"], spray:["s","p","r","V"] };
-const SEG_NAME = { s:"/s/", t:"/t/", p:"/p/", l:"/l/", r:"/r/", V:"vowel" };
+const SEG_OF = {   // 日本語：Q＝促音（前の子音の閉鎖を保つ）、L＝長母音（母音を保つ）
+  kitte:["k","V","t","Q","V"], sakka:["s","V","k","Q","V"], matte:["m","V","t","Q","V"], motto:["m","V","t","Q","V"],
+  zasshi:["z","V","sh","Q","V"], obaasan:["V","b","V","L","s","V","n"], ojiisan:["V","j","V","L","s","V","n"],
+  toori:["t","V","L","R","V"], sensei:["s","V","n","s","V","L"], hontou:["h","V","n","t","V","L"] };
+const SEG_NAME_EN = { s:"/s/", t:"/t/", p:"/p/", l:"/l/", r:"/r/", V:"vowel" };
+const SEG_NAME = { s:"/s/", t:"/t/", p:"/p/", k:"/k/", n:"ん /n/", m:"/m/", b:"/b/", z:"/z/", sh:"/ɕ/", j:"/dʑ/", h:"/h/",
+  R:"/ɾ/", V:"vowel", L:"long vowel", Q:"small っ" };
 const mixSeg = (a, b, u) => { const o = {}; for (const k in a) o[k] = Array.isArray(a[k]) ? a[k].map((v, i) => v + (b[k][i] - v) * u) : a[k] + (b[k] - a[k]) * u; return o; };
 function sideSVG(k){
   const [tx,ty] = k.tip, [bx,by] = k.blade, [dx,dy] = k.dor, j = k.jaw;
@@ -759,12 +785,13 @@ function makeAnim(box, view, chips){
   return (segs, totalMs) => {
     cancelAnimationFrame(raf);
     const keys = ["rest", ...segs, "rest"], per = totalMs / (keys.length - 1), hold = per * .55, move = per - hold, t0 = performance.now();
+    const shape = keys.map((k, i) => k === "Q" ? SEG[keys[i - 1]] : SEG[k]);
     const tick = now => {
       const e = now - t0;
       if (e >= totalMs) { draw(SEG.rest); mark(""); return; }
       const i = Math.floor(e / per), f = e - i * per, u = f < hold ? 0 : (f - hold) / move;
       const ease = u < .5 ? 2*u*u : 1 - Math.pow(-2*u + 2, 2) / 2;
-      draw(mixSeg(SEG[keys[i]], SEG[keys[i+1]], ease)); mark(keys[i]);
+      draw(mixSeg(shape[i], shape[i+1], ease)); mark(keys[i]);
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
@@ -775,12 +802,12 @@ function playSample(t, onDur){
   if (sample) sample.pause();
   if ("speechSynthesis" in window) speechSynthesis.cancel();
   const folder = t.accent === "US" ? "audio-us/" : "audio/";
-  const files = ["wav", "mp3"].map(x => CONFIG.MEDIA_BASE + folder + slug(t.word) + "." + x);
+  const files = ["wav", "mp3"].map(x => CONFIG.MEDIA_BASE + folder + (t.media || t.id || slug(t.word)) + "." + x);
   const lang = t.accent === "US" ? "en-US" : (t.lang || CONFIG.VOICE_LANG);
   let k = 0, done = false;
   const tryNext = () => {
     if (done) return;
-    if (k >= files.length) { done = true; speak((t.display || t.word).replace(/\s*\(.*\)$/, ""), lang); if (onDur) onDur(null); return; }
+    if (k >= files.length) { done = true; speak(t.say || t.word, lang); if (onDur) onDur(null); return; }
     const a = new Audio(files[k++]); sample = a;
     let failed = false;
     const fail = () => { if (!failed) { failed = true; tryNext(); } };
@@ -793,7 +820,7 @@ function playSample(t, onDur){
 function buildPrime(t){
   const wrap = document.createElement("div");
   wrap.style.cssText = "display:flex;flex-direction:column;align-items:center;gap:10px;width:100%";
-  const segs = SEG_OF[t.word] || ["V"];
+  const segs = SEG_OF[t.id] || ["V"];
   const chips = document.createElement("div"); chips.className = "row"; chips.style.justifyContent = "center";
   for (const k of segs) { const c = document.createElement("span"); c.className = "chip"; c.dataset.k = k; c.textContent = SEG_NAME[k]; chips.appendChild(c); }
   const pics = document.createElement("div"); pics.className = "row"; pics.style.justifyContent = "center";
@@ -909,35 +936,31 @@ function renderLocal(){
   }
 }
 
-/* ===== STEP 3：知覚実験（ar） ===== */
+/* ===== STEP 3：知覚実験（長短・促音・アクセント） ===== */
 const MAX_PLAYS = 2;
 function seeded(str){ let h = 1779033703; for (const c of str) h = Math.imul(h ^ c.charCodeAt(0), 3432918353); return () => { h = Math.imul(h ^ (h >>> 16), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); return ((h ^= h >>> 16) >>> 0) / 4294967296; }; }
 function shuffle(a, rnd){ for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 const percCache = {};
 function percTrials(sp){
   if (percCache[sp.code]) return percCache[sp.code];
-  const rnd = seeded("ar-" + sp.code), id = [], r = [];
+  const rnd = seeded("ja-" + sp.code), id = [];
   for (const [contrast, pairs] of Object.entries(PERC_PAIRS))
     for (const pair of pairs) for (const target of pair)
-      id.push({ task: "id", contrast, target, accent: "GB", options: shuffle([...pair], rnd) });
-  for (const w of RHOTIC) for (const accent of ["GB", "US"])
-    r.push({ task: "r", contrast: "rhotic", target: w, accent, options: ["no-r", "r"] });
-  return (percCache[sp.code] = [...shuffle(id, rnd), ...shuffle(r, rnd)]);
+      id.push({ task: "id", contrast, target, options: shuffle([...pair], rnd) });
+  return (percCache[sp.code] = shuffle(id, rnd));
 }
 const percState = sp => store.get("perc_" + sp.code) || { answers: [] };
 let percT0 = 0, percPlaysN = 0;
 
 function playStim(t){
-  const files = t.accent === "US"
-    ? ["wav", "mp3"].map(x => CONFIG.MEDIA_BASE + "audio-us/" + t.target + "." + x)
-    : ["wav", "mp3"].map(x => CONFIG.MEDIA_BASE + "audio/" + t.target + "." + x);
-  const lang = t.accent === "US" ? "en-US" : "en-GB";
+  const files = ["wav", "mp3"].map(x => CONFIG.MEDIA_BASE + "audio/" + t.target + "." + x);
+  const lang = "ja-JP";
   if (sample) sample.pause();
   if ("speechSynthesis" in window) speechSynthesis.cancel();
   let k = 0, done = false;
   const tryNext = () => {
     if (done) return;
-    if (k >= files.length) { done = true; speak(t.target, lang); return; }
+    if (k >= files.length) { done = true; speak(PERC_ITEMS[t.target][1], lang); return; }
     const a = new Audio(files[k++]); sample = a;
     let failed = false;
     const fail = () => { if (!failed) { failed = true; tryNext(); } };
@@ -967,13 +990,13 @@ function renderPercTrial(){
   const st = percState(speaker), t = percTrials(speaker)[st.answers.length];
   updatePercProgress();
   percPlaysN = 0; percT0 = 0;
-  $("percBadge").textContent = t.task === "id" ? "Part 1 · Which word did you hear?" : "Part 2 · R sound or not?";
-  $("percQ").textContent = t.task === "id" ? "Press Play, then choose the word you heard." : "Press Play. Did you hear an R sound at the end?";
-  $("percWord").hidden = t.task !== "r"; $("percWord").textContent = t.target;
+  $("percBadge").textContent = { length: "Long or short vowel · 長短", gem: "Small っ · 促音", accent: "Pitch accent · アクセント" }[t.contrast];
+  $("percQ").textContent = "Press Play, then choose the word you heard. 聞こえた語を選んでください。";
+  $("percWord").hidden = true;
   $("percPlays").textContent = `Plays left: ${MAX_PLAYS}`;
   $("percPlay").disabled = false;
   const box = $("percChoices"); box.textContent = "";
-  const label = o => o === "r" ? "With R sound" : o === "no-r" ? "No R sound" : o;
+  const label = o => PERC_ITEMS[o][0];
   for (const o of t.options) {
     const b = document.createElement("button");
     b.type = "button"; b.className = "speaker"; b.style.alignItems = "center"; b.style.textAlign = "center";
@@ -994,7 +1017,7 @@ $("percPlay").onclick = () => {
 };
 function answerPerc(t, choice){
   const st = percState(speaker);
-  const correct = t.task === "id" ? choice === t.target : choice === (t.accent === "US" ? "r" : "no-r");
+  const correct = choice === t.target;
   st.answers.push({ n: st.answers.length + 1, task: t.task, contrast: t.contrast, target: t.target, accent: t.accent,
     options: t.options, choice, correct, rt_ms: Math.round(performance.now() - percT0), plays: percPlaysN, at: new Date().toISOString() });
   store.set("perc_" + speaker.code, st);
@@ -1008,7 +1031,7 @@ async function finishPerc(){
   $("percBar").style.width = "100%"; $("percProgress").textContent = `${speaker.code} · done`;
   const pct = list => list.length ? Math.round(100 * list.filter(x => x.correct).length / list.length) + "%" : "–";
   const rt = list => list.length ? (list.reduce((s, x) => s + x.rt_ms, 0) / list.length / 1000).toFixed(1) + " s" : "–";
-  const rows = [["All", a], ["ar vs a (cart–cat)", a.filter(x => x.contrast === "ar-a")], ["ar vs u (cart–cut)", a.filter(x => x.contrast === "ar-u")], ["R sound (car)", a.filter(x => x.contrast === "rhotic")]];
+  const rows = [["All", a], ["Long / short vowel (おばさん–おばあさん)", a.filter(x => x.contrast === "length")], ["Small っ (きて–きって)", a.filter(x => x.contrast === "gem")], ["Pitch accent (雨–飴)", a.filter(x => x.contrast === "accent")]];
   const box = $("percStats"); box.textContent = "";
   for (const [name, list] of rows) {
     const d = document.createElement("div"); d.className = "card stat";
@@ -1020,12 +1043,12 @@ async function finishPerc(){
   if (DEMO) { $("percSaved").textContent = "Demo mode: results are kept on this device."; return; }
   $("percSaved").textContent = "Saving results…";
   try {
-    const name = `${speaker.exp}P-ar`;
+    const name = `${speaker.exp}P-ja`;
     const r = await fetch(CONFIG.API_URL, { method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ speaker: speaker.code, token: TOKEN, filename: name, kind: "json" }) });
     if (!r.ok) throw new Error("server " + r.status);
     const { url } = await r.json();
-    const body = JSON.stringify({ speaker: speaker.code, exp: speaker.exp, test: "ar", answers: a }, null, 1);
+    const body = JSON.stringify({ speaker: speaker.code, exp: speaker.exp, test: "ja-length-gemination-accent", answers: a }, null, 1);
     const put = await fetch(url, { method: "PUT", headers: { "Content-Type": "application/json" }, body });
     if (!put.ok) throw new Error("upload " + put.status);
     st.saved = true; store.set("perc_" + speaker.code, st);

@@ -6,7 +6,7 @@
 #   2. 次の1行を貼り付けて Enter：  bash tools/make_native_mac_ja.sh
 #   3. GitHub Desktop で「Commit to main」→「Push origin」
 #
-# 作られるもの：docs/ja/media/audio/<ローマ字>.wav（71ファイル）
+# 作られるもの：docs/media/audio（英語版と同じリポジトリなら docs/ja/media/audio）/<ローマ字>.wav（71ファイル）
 # アクセントの対（雨・飴、箸・橋、牡蠣・柿）は漢字で読ませるので、高低が区別されます。
 # 注意：Mac の合成音声で、実在の日本語話者の録音ではありません。
 #       日本語母語話者（?s=JN）の録音ができたら、同じ名前のファイルで置き換えてください。
@@ -16,7 +16,7 @@ set -u
 if ! command -v say >/dev/null 2>&1; then
   echo "このスクリプトは Mac で実行してください（say コマンドが必要です）。"; exit 1
 fi
-BASE="site/ja"; [ -d docs ] && BASE="docs/ja"
+BASE="docs"; [ -d docs/ja ] && BASE="docs/ja"
 DIR="$BASE/media/audio"
 mkdir -p "$DIR"
 VOICE="Kyoko"
