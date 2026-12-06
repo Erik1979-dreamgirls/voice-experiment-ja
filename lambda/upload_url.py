@@ -1,0 +1,66 @@
+"""録音サイト用：アップロード用の署名付きURLを発行する Lambda（Python 3.12）
+
+環境変数
+  BUCKET : 録音を保存する非公開バケット名
+  TOKEN  : 録音リンクに付ける合言葉（?t=... と同じ値）
+"""
+import hmac
+import json
+import os
+import re
+
+import boto3
+from botocore.config import Config
+
+s3 = boto3.client(
+    "s3",
+    region_name=os.environ["AWS_REGION"],
+    config=Config(signature_version="s3v4"),
+)
+BUCKET = os.environ["BUCKET"]
+TOKEN = os.environ["TOKEN"]
+SPEAKERS = {"S1", "S2", "S3", "S4", "N1"}  # N1 = ネイティブ見本
+SPEAKERS |= {f"J{i}" for i in range(1, 9)} | {"JN"}  # 日本語版：学習者 J1〜J8、日本語の見本 JN
+# 資料の形式「実験番号 + 録音パターン - 単語」例：1A-stop、1B-must-have-bought
+NAME = re.compile(r"^[0-9]{1,3}[ABCDELNS]-[a-z0-9]+(-[a-z0-9]+){0,7}$")  # 例：1A-stop、2B-must-have-bought、1S-s01
+# JSON：知覚実験の結果（例：1P-ar）、アンケート（例：1Q-survey）、録音ごとの記録（例：1M-stop-c）
+NAME_JSON = re.compile(r"^[0-9]{1,3}[PQM]-[a-z0-9]+(-[a-z0-9]+){0,8}$")
+JSON_FOLDER = {"P": "perception", "Q": "survey", "M": "meta"}
+
+
+def resp(code, obj):
+    return {
+        "statusCode": code,
+        "headers": {"Content-Type": "application/json"},
+        "body": json.dumps(obj),
+    }
+
+
+def handler(event, context):
+    try:
+        body = json.loads(event.get("body") or "{}")
+    except ValueError:
+        return resp(400, {"error": "bad request"})
+
+    token = str(body.get("token", ""))
+    speaker = body.get("speaker")
+    name = str(body.get("filename", ""))
+
+    if not hmac.compare_digest(token, TOKEN) or speaker not in SPEAKERS:
+        return resp(403, {"error": "forbidden"})
+    if body.get("kind") == "json":
+        if not NAME_JSON.match(name):
+            return resp(400, {"error": "bad filename"})
+        folder = JSON_FOLDER[name.split("-")[0][-1]]
+        key, ctype = f"{folder}/{speaker}/{name}.json", "application/json"
+    else:
+        if not NAME.match(name):
+            return resp(400, {"error": "bad filename"})
+        key, ctype = f"raw/{speaker}/{name}.wav", "audio/wav"
+
+    url = s3.generate_presigned_url(
+        "put_object",
+        Params={"Bucket": BUCKET, "Key": key, "ContentType": ctype},
+        ExpiresIn=300,  # 5分間だけ有効
+    )
+    return resp(200, {"url": url, "key": key})

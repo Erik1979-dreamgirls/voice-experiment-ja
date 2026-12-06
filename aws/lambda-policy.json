@@ -1,0 +1,16 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": "s3:PutObject",
+      "Resource": [
+        "arn:aws:s3:::YOUR-RECORDINGS-BUCKET/raw/*",
+        "arn:aws:s3:::YOUR-RECORDINGS-BUCKET/scores/*",
+        "arn:aws:s3:::YOUR-RECORDINGS-BUCKET/perception/*",
+        "arn:aws:s3:::YOUR-RECORDINGS-BUCKET/survey/*",
+        "arn:aws:s3:::YOUR-RECORDINGS-BUCKET/meta/*"
+      ]
+    }
+  ]
+}

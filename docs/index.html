@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voice Experiment – Recording</title>
+<style>
+:root{--ink:#1C2230;--muted:#555C6B;--line:#DEDBD2;--bg:#F6F5F1;--card:#FFFFFF;--accent:#1F5F8B;--accent-soft:#E7EFF6;--rec:#B42318}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans JP",sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+header{background:#FBFAF7;border-bottom:1px solid var(--line)}
+.wrap{max-width:880px;margin:0 auto;padding:16px 20px}
+h1{font-size:20px;margin:0}
+h2{font-size:18px;margin:0 0 12px}
+.muted{color:var(--muted);font-size:14px;margin:4px 0 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+button,.btn{font:inherit;font-weight:600;min-height:48px;padding:0 18px;border-radius:10px;border:1px solid #C9C5BA;background:#fff;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+button.primary,.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.rec{background:var(--rec);border-color:var(--rec);color:#fff;min-width:160px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.speaker{width:100%;flex-direction:column;align-items:flex-start;min-height:104px;padding:16px;text-align:left}
+.speaker b{font-size:22px;color:var(--accent)}
+.bar{height:8px;background:#EEECE5;border-radius:4px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:var(--accent)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.between{justify-content:space-between}
+.badge{display:inline-block;padding:4px 10px;border-radius:999px;background:var(--accent-soft);color:#163F5C;font-weight:600;font-size:14px}
+.word{font-size:56px;font-weight:700;text-align:center;margin:12px 0 4px;letter-spacing:.01em}
+.cluster{text-align:center;color:var(--muted);margin:0 0 12px}
+.stim{display:flex;flex-direction:column;align-items:center;gap:12px;margin:8px 0 4px}
+video{width:100%;max-width:560px;border-radius:12px;background:#111}
+.note{font-size:14px;color:var(--muted);text-align:center;max-width:520px}
+.err{color:#9A2A12;font-size:14px}
+.status{font-size:14px;min-height:20px}
+.recdot{display:inline-block;width:10px;height:10px;border-radius:5px;background:#fff;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.2}}
+ol.files{padding-left:20px;font-size:14px}
+.demo{background:#FFF6E5;border:1px solid #F0D9A8;border-radius:10px;padding:10px 14px;font-size:14px}
+.fb{display:flex;gap:16px;align-items:flex-start;margin-top:14px;padding:14px;border-radius:12px;border:1px solid var(--line);background:#FBFAF7}
+.score{flex:none;width:76px;height:76px;border-radius:38px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;font-size:26px;line-height:1;border:3px solid}
+.score small{font-size:11px;font-weight:600;margin-top:4px}
+.good{color:#14632F;border-color:#14632F}.check{color:#8A4B00;border-color:#8A4B00}.retake{color:#B42318;border-color:#B42318}
+.fb ul{margin:6px 0 0;padding-left:18px;font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:12px 0 16px}
+.stat b{display:block;font-size:30px}
+.tbl{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{color:var(--muted);font-weight:600}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-weight:600;font-size:13px;border:1.5px solid}
+.small{min-height:40px;padding:0 12px;font-size:14px}
+.anim{width:220px;height:200px;background:#FBFAF7;border:1px solid var(--line);border-radius:12px}
+.anim svg{width:100%;height:100%;display:block}
+.chip{display:inline-block;padding:4px 10px;border-radius:999px;border:1px solid var(--line);font-size:14px;color:var(--muted)}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.q{display:flex;flex-direction:column;gap:6px;margin:0 0 18px;border:0;padding:0}
+.q legend,.q>label:first-child{font-weight:600;margin-bottom:4px;padding:0}
+fieldset.q label{display:flex;align-items:center;gap:8px;min-height:40px}
+.q input[type=text],.q input[type=number],.q select,.q textarea{font:inherit;font-size:16px;min-height:44px;border:1px solid #C9C5BA;border-radius:8px;padding:8px 10px;background:#fff;max-width:420px}
+.scale{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:420px;min-height:44px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>Voice Experiment · Recording</h1>
+<p class="muted">音声実験 録音サイト · Researcher: Eri Kondo</p>
+</div></header>
+
+<main class="wrap">
+<p id="demoNote" class="demo" hidden>Demo mode: no upload server is set, so recordings stay on this device and appear in the list below for download.</p>
+
+<!-- Start: choose speaker -->
+<section id="start">
+<h2 style="margin-top:16px">Who is recording now?</h2>
+<p class="muted" style="margin:-6px 0 14px">Record in pairs: one speaker and one assistant. The assistant plays the material, the speaker says the word.</p>
+<div class="grid" id="speakers"></div>
+<div id="nativeSection" style="margin-top:28px">
+<h2>Model voice · native speaker</h2>
+<p class="muted" style="margin:-6px 0 14px">For the native speaker only. These recordings become the sample played by “♪ Listen”. ネイティブ見本の録音用です。</p>
+<div class="grid" id="nativeBox"></div>
+</div>
+</section>
+
+<!-- Session -->
+<section id="session" hidden>
+<div class="row between" style="margin:16px 0 12px">
+<button id="backHome" type="button">← Speakers</button>
+<span id="progressText" class="muted"></span>
+<button id="toScores" type="button" class="small">Scores</button>
+</div>
+<div class="bar" aria-hidden="true"><i id="progressBar" style="width:0"></i></div>
+
+<div class="card" style="margin-top:16px">
+<div class="row between">
+<span id="patternBadge" class="badge"></span>
+<span id="fileName" class="muted"></span>
+</div>
+<p id="instruction" style="margin:12px 0 0;text-align:center;font-weight:600"></p>
+<div class="word" id="word"></div>
+<p class="cluster" id="cluster"></p>
+<div class="stim" id="stim"></div>
+</div>
+
+<div class="card" style="margin-top:12px">
+<div class="row" style="justify-content:center">
+<button id="listenBtn" type="button" hidden>♪ Listen</button>
+<button id="recBtn" class="rec" type="button">● Record</button>
+<button id="myBtn" type="button" hidden>▶ Play my recording</button>
+</div>
+<p id="status" class="status" style="text-align:center" role="status"></p>
+<audio id="player" hidden></audio>
+<div id="heardBox" class="fb" hidden>
+<div style="flex:1"><b>Which word did you hear?</b>
+<div class="row" id="heardChoices" style="margin-top:8px"></div></div>
+</div>
+<div id="feedback" class="fb" hidden aria-live="polite">
+<div id="fbScore" class="score"></div>
+<div><span class="muted">Recording quality</span><br><b id="fbTitle"></b><ul id="fbList"></ul></div>
+</div>
+<div id="pronBox" class="fb" hidden aria-live="polite">
+<div id="pronScore" class="score"></div>
+<div style="flex:1">
+<span class="muted">Pronunciation</span><br><b id="pronTitle"></b>
+<p id="pronDims" class="muted" style="margin:4px 0 0"></p>
+<ul id="pronWords"></ul>
+</div>
+</div>
+<div class="row between" style="margin-top:12px">
+<button id="prevBtn" type="button">← Back</button>
+<button id="nextBtn" class="primary" type="button" disabled>Save &amp; next →</button>
+</div>
+</div>
+</section>
+
+<!-- Finished -->
+<section id="done" hidden>
+<div class="card" style="margin-top:16px;text-align:center">
+<h2>All items recorded. Thank you!</h2>
+<p class="muted">録音はすべて終わりました。ご協力ありがとうございました。</p>
+<div class="row" style="justify-content:center;margin-top:12px">
+<button id="doneScores" class="primary" type="button">See scores</button>
+<button id="doneHome" type="button">Back to speakers</button>
+</div>
+</div>
+</section>
+
+<!-- STEP 3: Listening test -->
+<section id="perc" hidden>
+<div class="row between" style="margin:16px 0 12px">
+<button id="percHome" type="button">← Speakers</button>
+<span id="percProgress" class="muted"></span>
+</div>
+<div class="bar" aria-hidden="true"><i id="percBar" style="width:0"></i></div>
+
+<div id="percIntro" class="card" style="margin-top:16px">
+<span class="badge">STEP 3 · Listening test · 知覚実験（ar）</span>
+<h2 style="margin-top:12px">Listen and choose</h2>
+<ul style="margin:0 0 12px;padding-left:20px">
+<li><b>Part 1.</b> You hear one word. Choose the word you heard (for example <i>cart</i> or <i>cat</i>).</li>
+<li><b>Part 2.</b> You hear a word such as <i>car</i>. Choose whether you heard an <b>R sound</b> at the end.</li>
+<li>Use headphones if you can. Each word can be played up to <span id="maxPlays"></span> times.</li>
+<li>Answer as quickly and accurately as you can. There are no scores until the end.</li>
+</ul>
+<button id="percStart" class="primary" type="button">Start</button>
+</div>
+
+<div id="percTrial" class="card" style="margin-top:16px" hidden>
+<div class="row between">
+<span id="percBadge" class="badge"></span>
+<span id="percPlays" class="muted"></span>
+</div>
+<p id="percQ" style="margin:16px 0 8px;text-align:center;font-weight:600"></p>
+<p id="percWord" class="word" style="font-size:44px" hidden></p>
+<div class="row" style="justify-content:center;margin:12px 0 20px">
+<button id="percPlay" class="primary" type="button" style="min-width:180px">♪ Play</button>
+</div>
+<div class="grid" id="percChoices" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div>
+</div>
+
+<div id="percDone" class="card" style="margin-top:16px" hidden>
+<h2>Listening test finished. Thank you!</h2>
+<p id="percSaved" class="muted"></p>
+<div class="stats" id="percStats"></div>
+<button id="percBack" class="primary" type="button">Back to speakers</button>
+</div>
+</section>
+
+<!-- Survey (after STEP 5) -->
+<section id="survey" hidden>
+<div class="row between" style="margin:16px 0 12px">
+<button id="surveyHome" type="button">← Speakers</button>
+<span id="surveyWho" class="muted"></span>
+</div>
+<form id="surveyForm" class="card" novalidate>
+<span class="badge">Survey · アンケート</span>
+<h2 style="margin-top:12px">About you and your English</h2>
+<p class="muted" style="margin-top:-6px">About 5 minutes. A parent may help a younger speaker. Your name is not asked.</p>
+<div class="q"><label for="q_age">1. Age</label><input id="q_age" name="age" type="number" min="5" max="99" inputmode="numeric"></div>
+<div class="q"><label for="q_gender">2. Gender</label><select id="q_gender" name="gender"><option value="">Choose</option><option>Female</option><option>Male</option><option>Other</option><option>Prefer not to say</option></select></div>
+<div class="q"><label for="q_l1">3. First language(s)</label><input id="q_l1" name="first_language" type="text" placeholder="e.g. Hindi"></div>
+<div class="q"><label for="q_other">4. Other languages you speak</label><input id="q_other" name="other_languages" type="text" placeholder="e.g. English, Bhojpuri"></div>
+<div class="q"><label for="q_start">5. Age when you started learning English</label><input id="q_start" name="english_start_age" type="number" min="0" max="99" inputmode="numeric"></div>
+<div class="q"><label for="q_school">6. Main language of teaching at your school</label><select id="q_school" name="school_language"><option value="">Choose</option><option>English</option><option>Hindi</option><option>Both</option><option>Other</option></select></div>
+<fieldset class="q"><legend>7. How often do you use English in daily life?</legend>
+<label><input type="radio" name="english_use" value="1"> Almost never</label><label><input type="radio" name="english_use" value="2"> Sometimes</label><label><input type="radio" name="english_use" value="3"> Often</label><label><input type="radio" name="english_use" value="4"> Every day</label></fieldset>
+<fieldset class="q"><legend>8. Which English do you hear most (TV, films, videos)?</legend>
+<label><input type="radio" name="english_media" value="indian"> Indian English</label><label><input type="radio" name="english_media" value="british"> British English</label><label><input type="radio" name="english_media" value="american"> American English</label><label><input type="radio" name="english_media" value="mixed"> Mixed / not sure</label></fieldset>
+<fieldset class="q"><legend>9. Rate your English (1 = weak, 5 = very good)</legend>
+<div class="scale"><span>Pronunciation</span><select name="self_pronunciation" aria-label="Pronunciation"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
+<div class="scale"><span>Listening</span><select name="self_listening" aria-label="Listening"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div></fieldset>
+<fieldset class="q"><legend>10. How difficult was each STEP? (1 = easy, 5 = very difficult)</legend>
+<div class="scale"><span>STEP 1 · Words: text &amp; audio</span><select name="diff_step1" aria-label="STEP 1 difficulty"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
+<div class="scale"><span>STEP 2 · Words: animations</span><select name="diff_step2" aria-label="STEP 2 difficulty"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
+<div class="scale"><span>STEP 3 · Listening test</span><select name="diff_step3" aria-label="STEP 3 difficulty"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
+<div class="scale"><span>STEP 4 · Listen only</span><select name="diff_step4" aria-label="STEP 4 difficulty"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
+<div class="scale"><span>STEP 5 · Phrases &amp; sentences</span><select name="diff_step5" aria-label="STEP 5 difficulty"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div></fieldset>
+<div class="q"><label for="q_hard">11. Which words or sounds were hardest?</label><input id="q_hard" name="hardest_items" type="text" placeholder="e.g. strong, -tion, must have bought"></div>
+<fieldset class="q"><legend>12. Did you know these Japanese words before? (tsukue, kitte, kyūri)</legend>
+<label><input type="radio" name="knew_japanese" value="none"> None</label><label><input type="radio" name="knew_japanese" value="some"> Some</label><label><input type="radio" name="knew_japanese" value="all"> All</label></fieldset>
+<fieldset class="q"><legend>13. Where did you record?</legend>
+<label><input type="radio" name="environment" value="quiet"> Quiet room</label><label><input type="radio" name="environment" value="some-noise"> Some noise</label><label><input type="radio" name="environment" value="noisy"> Noisy</label></fieldset>
+<div class="q"><label for="q_device">14. Phone used (model)</label><input id="q_device" name="device" type="text" placeholder="e.g. iPhone 13, Redmi Note 12"></div>
+<fieldset class="q"><legend>15. Any hearing or speech difficulty?</legend>
+<label><input type="radio" name="hearing_speech" value="no"> No</label><label><input type="radio" name="hearing_speech" value="yes"> Yes</label><label><input type="radio" name="hearing_speech" value="prefer-not"> Prefer not to say</label></fieldset>
+<div class="q"><label for="q_comment">16. Comments</label><textarea id="q_comment" name="comments" rows="3"></textarea></div>
+<p id="surveyMsg" class="status" role="status"></p>
+<button class="primary" type="submit">Submit survey</button>
+</form>
+</section>
+
+<!-- Scores -->
+<section id="scores" hidden>
+<div class="row between" style="margin:16px 0 4px">
+<button id="scoresHome" type="button">← Speakers</button>
+<span class="row">
+<span id="scoresSteps" class="row"></span>
+<button id="scoresGo" type="button" class="primary">Continue recording</button>
+</span>
+</div>
+<h2 id="scoresTitle" style="margin-top:16px"></h2>
+<p class="muted" style="margin-top:-6px">Recording quality score: loudness, distortion, background noise and length. 80 or more is good; under 60, please record again.</p>
+<div class="stats">
+<div class="card stat"><span class="muted">Recorded</span><b id="stRec"></b></div>
+<div class="card stat"><span class="muted">Average quality</span><b id="stAvg"></b></div>
+<div class="card stat"><span class="muted">Average pronunciation</span><b id="stPron"></b></div>
+<div class="card stat"><span class="muted">Good (80+)</span><b id="stGood"></b></div>
+<div class="card stat"><span class="muted">Record again (under 60)</span><b id="stRetake"></b></div>
+</div>
+<div class="row" style="margin-bottom:10px">
+<label for="scoreFilter" class="muted">Show</label>
+<select id="scoreFilter" style="font:inherit;min-height:40px;border-radius:8px;border:1px solid #C9C5BA;padding:0 8px">
+<option value="all">All items</option>
+<option value="retake">Record again only</option>
+<option value="todo">Not recorded yet</option>
+</select>
+</div>
+<div class="card tbl" style="padding:8px 12px">
+<table>
+<thead><tr><th>No.</th><th>Pattern</th><th>Item</th><th>Quality</th><th>Pron.</th><th>Vowel (ms, est.)</th><th>Status</th><th>Note</th><th></th></tr></thead>
+<tbody id="scoreRows"></tbody>
+</table>
+</div>
+</section>
+
+<section id="localFiles" hidden style="margin-top:20px">
+<h2>Recorded on this device</h2>
+<ol class="files" id="fileList"></ol>
+</section>
+</main>
+
+<script>
+/* ===== 設定 ===== */
+const CONFIG = {
+  API_URL: "",          // 例: "https://xxxx.execute-api.ap-northeast-1.amazonaws.com/upload-url"（空ならデモモード）
+  ASSESS_URL: "",       // 発音評価（Azure）: "https://xxxx.execute-api.ap-northeast-1.amazonaws.com/assess"（空なら発音評価なし）
+  LISTEN_IN: ["B","L"], // 録音画面に「Listen」ボタンを出すパターン（Aは文字だけの条件なので出さない）
+  VOICE_LANG: "en-GB",  // 見本音声ファイルがないときの読み上げの英語
+  MEDIA_BASE: "media/", // 見本音声 media/audio/<word>.mp3、調音動画 media/articulation/<cluster>.mp4
+  STEP2_SHUFFLE: true   // STEP 2 の C・D・E を話者ごとにシャッフル（プライミングの順番の偏りを防ぐ）
+};
+
+/* 話者と実験番号（エクセルの番号） */
+const SPEAKERS = [
+  { code: "S1", exp: 1, label: "Student · coordinator" },
+  { code: "S2", exp: 2, label: "Mother" },
+  { code: "S3", exp: 3, label: "Younger sister" },
+  { code: "S4", exp: 4, label: "Younger brother" }
+];
+/* ネイティブ話者（見本音声を録る人）。リンクに &s=N1 を付けると、この人だけの画面になる */
+const NATIVE = { code: "N1", exp: 0, label: "Native speaker · model voice", native: true };
+
+const PATTERNS = {
+  A: { name: "Pattern A · Text", ja: "文字を見て録音", say: "Read the word aloud." },
+  B: { name: "Pattern B · Audio", ja: "音声を聞いて録音", say: "Play the audio, then say the word." },
+  C: { name: "Pattern C · Lips animation", ja: "唇のアニメーションを見て録音", say: "Press ▶ Play and watch the lips. Then say the word." },
+  D: { name: "Pattern D · Tongue animation", ja: "舌のアニメーションを見て録音", say: "Press ▶ Play and watch the tongue. Then say the word." },
+  E: { name: "Pattern E · Still picture (control)", ja: "静止画を見て録音（統制条件）", say: "Press ▶ Play and look at the picture. Then say the word." },
+  N: { name: "Model voice", ja: "ネイティブ見本", say: "Say the item once, clearly and at a natural speed." },
+  L: { name: "Listen only", ja: "音声のみを聞いて録音", say: "No text this time. Press ♪ Listen, then say what you heard." },
+  S: { name: "Sentence", ja: "文を読んで録音", say: "Read the sentence aloud at a natural speed." }
+};
+
+/* 録音語彙（案）
+   [単語・フレーズ, 対象の音・形, 調音動画のファイル名（あるものだけ）] */
+const PHONEMES = [   // 英語の全音素（イギリス英語44音素）：STEP 1
+  ["put","/p/ consonant"],["bad","/b/ consonant"],["tea","/t/ consonant"],["dog","/d/ consonant"],["key","/k/ consonant"],["get","/ɡ/ consonant"],
+  ["chin","/tʃ/ consonant"],["jam","/dʒ/ consonant"],["fan","/f/ consonant"],["van","/v/ consonant"],["thin","/θ/ consonant"],["this","/ð/ consonant"],
+  ["sun","/s/ consonant"],["zoo","/z/ consonant"],["ship","/ʃ/ consonant"],["vision","/ʒ/ consonant"],["hat","/h/ consonant"],["man","/m/ consonant"],
+  ["net","/n/ consonant"],["sing","/ŋ/ consonant"],["leg","/l/ consonant"],["red","/r/ consonant"],["yes","/j/ consonant"],["wet","/w/ consonant"],
+  ["bee","/iː/ vowel"],["sit","/ɪ/ vowel"],["ten","/e/ vowel"],["cat","/æ/ vowel"],["father","/ɑː/ vowel"],["hot","/ɒ/ vowel"],
+  ["saw","/ɔː/ vowel"],["book","/ʊ/ vowel"],["too","/uː/ vowel"],["cup","/ʌ/ vowel"],["bird","/ɜː/ vowel"],["about","/ə/ vowel"],
+  ["day","/eɪ/ diphthong"],["my","/aɪ/ diphthong"],["boy","/ɔɪ/ diphthong"],["go","/əʊ/ diphthong"],["now","/aʊ/ diphthong"],["near","/ɪə/ diphthong"],
+  ["hair","/eə/ diphthong"],["pure","/ʊə/ diphthong"]
+];
+const CLUSTERS = [   // 子音連結：パターンA〜D
+  ["stamp","/st/","st"],["stop","/st/","st"],["test","/st/","st"],["fast","/st/","st"],
+  ["string","/str/","str"],["strong","/str/","str"],
+  ["spoon","/sp/","sp"],["slide","/sl/",""],["plate","/pl/","pl"],["splash","/spl/","spl"],["spray","/spr/","spr"]
+];
+const SYLLABLES = [  // 音節（語末の -tion など）：パターンA・B
+  ["competition","-tion /ʃən/"],["information","-tion /ʃən/"],["education","-tion /ʃən/"],["station","-tion /ʃən/"],
+  ["decision","-sion /ʒən/"],["television","-sion /ʒən/"],
+  ["picture","-ture /tʃə/"],["future","-ture /tʃə/"],
+  ["possible","-ble /bəl/"],["comfortable","-ble /bəl/"]
+];
+const MODALS = [     // 法助動詞＋完了形（モダリティ）：パターンA・B
+  ["must have bought","must have + p.p."],["must have been","must have + p.p."],
+  ["should have gone","should have + p.p."],["could have been","could have + p.p."],
+  ["might have seen","might have + p.p."],["would have done","would have + p.p."]
+];
+/* ヒンディー語（母語の基準）と、知らない日本語（初めて聞く語）：STEP 1・3。英語ではないので発音スコアは出さない */
+const HINDI = [
+  { word: "kal", display: "कल (kal)", lang: "hi-IN", target: "Hindi · /k/ unaspirated · tomorrow", noAssess: true },
+  { word: "khana", display: "खाना (khānā)", lang: "hi-IN", target: "Hindi · /kʰ/ aspirated · food", noAssess: true },
+  { word: "tamatar", display: "टमाटर (ṭamāṭar)", lang: "hi-IN", target: "Hindi · /ʈ/ retroflex · tomato", noAssess: true }
+];
+const JAPANESE = [
+  { word: "tsukue", display: "つくえ (tsukue)", lang: "ja-JP", target: "Japanese · /ts/ · desk", noAssess: true },
+  { word: "kitte", display: "きって (kitte)", lang: "ja-JP", target: "Japanese · double consonant · stamp", noAssess: true },
+  { word: "kyuuri", display: "きゅうり (kyūri)", lang: "ja-JP", target: "Japanese · /kj/ + long vowel · cucumber", noAssess: true }
+];
+/* STEP 4 の「ar」の語：録音のあと「どの語に聞こえたか」を選ぶ（付属1） */
+const AR_LISTEN = [
+  { word: "cart", target: "ar /ɑː/", choices: ["cart","cat","cut"] }, { word: "cat", target: "/æ/", choices: ["cart","cat","cut"] },
+  { word: "cut", target: "/ʌ/", choices: ["cart","cat","cut"] }, { word: "heart", target: "ar /ɑː/", choices: ["heart","hat","hut"] },
+  { word: "hat", target: "/æ/", choices: ["heart","hat","hut"] }, { word: "hut", target: "/ʌ/", choices: ["heart","hat","hut"] },
+  { word: "park", target: "ar /ɑː/", choices: ["park","pack"] }, { word: "pack", target: "/æ/", choices: ["park","pack"] },
+  { word: "march", target: "ar /ɑː/", choices: ["march","much"] }, { word: "much", target: "/ʌ/", choices: ["march","much"] }
+];
+/* STEP 4 の「rのまね」（付属2）：イギリス英語（rなし）とアメリカ英語（rあり）の見本をまねる */
+const R_IMITATE = [
+  { word: "car", id: "car-gb", accent: "GB", target: "copy the British model (no r)" },
+  { word: "car", id: "car-us", accent: "US", target: "copy the American model (with r)" },
+  { word: "star", id: "star-gb", accent: "GB", target: "copy the British model (no r)" },
+  { word: "star", id: "star-us", accent: "US", target: "copy the American model (with r)" }
+];
+const SENTENCES = [  // STEP 5 の文：[ID, 文, ねらい]
+  ["s01","She must have bought a new car.","must have + p.p. · ar"],
+  ["s02","You should have gone to the station.","should have + p.p. · -tion"],
+  ["s03","It could have been a big decision.","could have + p.p. · -sion"],
+  ["s04","He might have seen the picture on television.","might have + p.p. · -ture · -sion"],
+  ["s05","We would have done the test faster.","would have + p.p. · /st/"],
+  ["s06","Stop the cart near the park.","/st/ · ar"]
+];
+/* 録音の順番：エクセルの順に合わせて並べ替える。Japanese、/s/、/t/ のセットの単語もここに追加する。 */
+const mk = (step, p, list) => list.map(e => Array.isArray(e) ? { step, p, word: e[0], target: e[1], vid: e[2] || "" } : { step, p, vid: "", ...e });
+const STEP_LISTS = {
+  1: [...mk(1, "A", [...PHONEMES, ...CLUSTERS, ...SYLLABLES, ...HINDI, ...JAPANESE]),
+      ...mk(1, "B", [...PHONEMES, ...CLUSTERS, ...SYLLABLES, ...HINDI, ...JAPANESE])],                // 単語：全音素＋子音連結＋音節＋ヒンディー語＋日本語
+  2: [...mk(2, "C", CLUSTERS), ...mk(2, "D", CLUSTERS), ...mk(2, "E", CLUSTERS)],                      // 単語：唇・舌のアニメーションと静止画（統制）
+  4: [...mk(4, "L", [...CLUSTERS, ...SYLLABLES, ...HINDI, ...JAPANESE]),                             // 単語：音声のみ（STEP 3 の知覚実験のあと）
+      ...mk(4, "L", AR_LISTEN), ...mk(4, "L", R_IMITATE)],
+  5: [...mk(5, "A", MODALS), ...mk(5, "B", MODALS),
+      ...SENTENCES.map(([id, text, target]) => ({ step: 5, p: "S", id, word: text, target, vid: "" }))] // フレーズ・文
+};
+const TRIALS = STEP_LISTS[1];
+/* ネイティブ見本：各語彙を1回ずつ */
+/* STEP 3 知覚実験（ar）の刺激語 */
+const PERC_PAIRS = {
+  "ar-a": [["cart","cat"],["heart","hat"],["park","pack"],["march","match"],["barn","ban"],["harm","ham"]],  // /ɑː/ vs /æ/
+  "ar-u": [["cart","cut"],["heart","hut"],["bark","buck"],["barn","bun"],["march","much"]]                  // /ɑː/ vs /ʌ/
+};
+const RHOTIC = ["car","star","park","farm","arm"];  // イギリス式（rなし）とアメリカ式（rあり）
+const PERC_WORDS = [...new Set([...Object.values(PERC_PAIRS).flat(2), ...RHOTIC])];
+const NATIVE_TRIALS = [...[...PHONEMES, ...CLUSTERS, ...SYLLABLES, ...MODALS, ...PERC_WORDS.map(w => [w, "listening test (ar)"])]
+  .filter((e, i, a) => a.findIndex(x => x[0] === e[0]) === i)
+  .map(([w, target]) => ({ step: 0, p: "N", word: w, target, vid: "" })),
+  ...SENTENCES.map(([id, text, target]) => ({ step: 0, p: "N", id, word: text, target, vid: "" }))];
+let step = 1;
+const step2Cache = {};
+const listFor = (sp, st = step) => {
+  if (sp.native) return NATIVE_TRIALS;
+  if (st === 2 && CONFIG.STEP2_SHUFFLE) { if (!step2Cache[sp.code]) { const L = shuffle([...STEP_LISTS[2]], seeded("step2-" + sp.code)); const j = L.findIndex(x => x.p !== "E"); if (L[0].p === "E" && j > 0) [L[0], L[j]] = [L[j], L[0]]; step2Cache[sp.code] = L; } return step2Cache[sp.code]; }
+  return STEP_LISTS[st] || STEP_LISTS[1];
+};
+let TR = TRIALS;
+const countDone = (sp, list) => { const d = doneSet(sp); return list.filter(t => d.has(fileName(sp, t))).length; };
+
+/* ===== 状態 ===== */
+const params = new URLSearchParams(location.search);
+const TOKEN = params.get("t") || "";
+const DEMO = !CONFIG.API_URL;
+let speaker = null, idx = 0, wav = null, recording = false;
+let ctx, stream, source, proc, chunks = [];
+const local = [];
+
+const $ = id => document.getElementById(id);
+const store = {
+  get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } },
+  set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+};
+const doneSet = sp => new Set(store.get("done_" + sp.code) || []);
+const slug = w => w.toLowerCase().replace(/[^a-z]+/g, "-");
+const fileName = (sp, t) => `${sp.exp}${t.p}-${t.id || slug(t.word)}`;
+
+function show(id){ for (const s of ["start","session","done","scores","perc","survey"]) $(s).hidden = s !== id; window.scrollTo(0, 0); }
+const results = sp => store.get("res_" + sp.code) || {};
+let lastResult = null, backToScores = false;
+
+/* ===== 録音品質の採点（端末内で判定） ===== */
+function analyze(parts, rate){
+  const frame = Math.max(1, Math.round(rate * 0.02)), rms = [];
+  let peak = 0, clip = 0, n = 0, acc = 0, cnt = 0;
+  for (const p of parts) for (const x of p) {
+    const a = Math.abs(x); if (a > peak) peak = a; if (a >= 0.99) clip++;
+    n++; acc += x * x; cnt++;
+    if (cnt === frame) { rms.push(Math.sqrt(acc / cnt)); acc = 0; cnt = 0; }
+  }
+  const db = v => 20 * Math.log10(Math.max(v, 1e-6));
+  const sorted = [...rms].sort((a, b) => a - b);
+  const floor = sorted.length ? db(sorted[Math.floor(sorted.length * 0.1)]) : -90;
+  const voiced = rms.filter(r => db(r) > Math.max(floor + 15, -45)).length * 0.02;
+  /* 母音の長さの推定：10ms ごとに、十分大きく（床+20dB）、ゼロ交差率が低い（<0.12）区間の最長の連続 */
+  const f10 = Math.max(1, Math.round(rate * 0.01)), all = new Float32Array(n);
+  { let o = 0; for (const p of parts) { all.set(p, o); o += p.length; } }
+  let run = 0, best = 0, gap = 0;
+  for (let i = 0; i + f10 <= n; i += f10) {
+    let e = 0, z = 0;
+    for (let k = i; k < i + f10; k++) { e += all[k] * all[k]; if (k > i && (all[k] >= 0) !== (all[k-1] >= 0)) z++; }
+    const vowelish = db(Math.sqrt(e / f10)) > Math.max(floor + 20, -40) && z / f10 < 0.12;
+    if (vowelish) { run += 1 + gap; gap = 0; if (run > best) best = run; }
+    else if (run > 0 && gap < 1) gap++;
+    else { run = 0; gap = 0; }
+  }
+  return { dur: n / rate, peak, clipRatio: n ? clip / n : 0, floor, voiced, vowelMs: best * 10 };
+}
+function grade(m){
+  let s = 100; const issues = [];
+  if (m.dur < 0.5 || m.voiced < 0.2) { s -= 60; issues.push("No clear voice was heard. Hold the phone closer and say the item again."); }
+  if (m.peak < 0.05) { s -= 25; issues.push("Too quiet. Speak a little louder or bring the phone closer."); }
+  if (m.clipRatio > 0.001) { s -= 45; issues.push("Too loud: the sound is distorted. Hold the phone a little further away."); }
+  if (m.floor > -45) { s -= 25; issues.push("Background noise is high. Move to a quieter place and turn off fans or TV."); }
+  if (m.dur > 12) { s -= 10; issues.push("The recording is long. Press Stop right after you finish speaking."); }
+  s = Math.max(0, s);
+  return { score: s, issues, level: s >= 80 ? "good" : s >= 60 ? "check" : "retake",
+    durMs: Math.round(m.dur * 1000), voicedMs: Math.round(m.voiced * 1000), vowelMs: m.vowelMs };
+}
+const LEVEL = { good: "Good", check: "Check", retake: "Record again" };
+const levelOf = s => s >= 80 ? "good" : s >= 60 ? "check" : "retake";
+
+/* ===== 発音評価（Azure AI Speech、Lambda 経由） ===== */
+function to16k(parts, rate){
+  const n = parts.reduce((a, p) => a + p.length, 0), all = new Float32Array(n);
+  let o = 0; for (const p of parts) { all.set(p, o); o += p.length; }
+  const ratio = rate / 16000, m = Math.floor(n / ratio), out = new Float32Array(m);
+  for (let i = 0; i < m; i++) {
+    const s = Math.floor(i * ratio), e = Math.min(n, Math.floor((i + 1) * ratio));
+    let acc = 0; for (let k = s; k < e; k++) acc += all[k];
+    out[i] = e > s ? acc / (e - s) : 0;
+  }
+  return toWav([out], 16000);
+}
+const blobToB64 = b => new Promise((ok, ng) => {
+  const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1]); r.onerror = ng; r.readAsDataURL(b);
+});
+let attempt = 0;
+async function assessPron(t, wav16){
+  const my = ++attempt;
+  $("pronBox").hidden = false; $("pronScore").className = "score"; $("pronScore").textContent = "…";
+  $("pronTitle").textContent = "Checking pronunciation…"; $("pronDims").textContent = ""; $("pronWords").textContent = "";
+  try {
+    const r = await fetch(CONFIG.ASSESS_URL, { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ speaker: speaker.code, token: TOKEN, filename: fileName(speaker, t), text: t.word, audio: await blobToB64(wav16) }) });
+    if (!r.ok) throw new Error("server " + r.status);
+    const res = await r.json();
+    if (my !== attempt) return;
+    showPron(res);
+  } catch (e) {
+    if (my !== attempt) return;
+    $("pronScore").textContent = "–"; $("pronTitle").textContent = "Pronunciation check is not available now. You can still save.";
+  }
+}
+function showPron(res){
+  if (res.status !== "Success" || res.pron == null) {
+    $("pronScore").className = "score retake"; $("pronScore").textContent = "–";
+    $("pronTitle").textContent = "The word was not recognised. Please say it again clearly.";
+    if (lastResult) { lastResult.pron = 0; lastResult.level = "retake"; }
+    return;
+  }
+  const lv = levelOf(res.pron);
+  $("pronScore").className = "score " + lv; $("pronScore").innerHTML = `${res.pron}<small>/ 100</small>`;
+  $("pronTitle").textContent = lv === "good" ? "Clear pronunciation." : lv === "check" ? "Some sounds were unclear." : "Please try this item again.";
+  $("pronDims").textContent = `Accuracy ${res.accuracy ?? "–"} · Fluency ${res.fluency ?? "–"} · Completeness ${res.completeness ?? "–"}`;
+  const ul = $("pronWords"); ul.textContent = "";
+  for (const w of res.words || []) {
+    const li = document.createElement("li");
+    const weak = (w.phonemes || []).filter(p => p.score != null && p.score < 60).map(p => `/${p.p}/ ${p.score}`);
+    const err = w.error && w.error !== "None" ? ` · ${w.error}` : "";
+    li.textContent = `${w.word}: ${w.accuracy ?? "–"}${err}` + (weak.length ? ` · weak sounds: ${weak.join(", ")}` : "");
+    ul.appendChild(li);
+  }
+  if (lastResult) {
+    lastResult.pron = res.pron;
+    lastResult.pronNote = (res.words || []).filter(w => w.error && w.error !== "None").map(w => `${w.word}: ${w.error}`).join("; ");
+    const worst = Math.min(lastResult.score, res.pron);
+    lastResult.level = levelOf(worst);
+  }
+}
+function showFeedback(r){
+  $("feedback").hidden = false;
+  $("fbScore").className = "score " + r.level;
+  $("fbScore").innerHTML = `${r.score}<small>/ 100</small>`;
+  $("fbTitle").textContent = r.level === "good" ? "Good recording. Play it once, then save."
+    : r.level === "check" ? "Usable, but it could be better." : "Please record this item again.";
+  const ul = $("fbList"); ul.textContent = "";
+  for (const t of r.issues) { const li = document.createElement("li"); li.textContent = t; ul.appendChild(li); }
+}
+
+/* ===== 話者の選択画面 ===== */
+function renderStart(){
+  const onlyNative = params.get("s") === "N1" || location.hash === "#native";
+  $("speakers").textContent = ""; $("nativeBox").textContent = "";
+  $("speakers").hidden = onlyNative;
+  $("nativeSection").hidden = !onlyNative;   /* ネイティブ欄は通常は表示しない（?s=N1 のときだけ） */
+  for (const sp of (onlyNative ? [NATIVE] : SPEAKERS)) {
+    const box = sp.native ? $("nativeBox") : $("speakers");
+    const n = sp.native ? countDone(sp, NATIVE_TRIALS) : [1,2,4,5].reduce((a, k) => a + countDone(sp, STEP_LISTS[k]), 0);
+    const wrap = document.createElement("div");
+    wrap.style.cssText = "display:flex;flex-direction:column;gap:8px";
+    const sb = document.createElement("button");
+    sb.type = "button"; sb.className = "small"; sb.textContent = "Scores · " + sp.code;
+    sb.onclick = () => { speaker = sp; renderScores(); };
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "speaker";
+    b.innerHTML = `<b></b><span></span><span class="muted"></span><span class="bar" style="width:100%"><i></i></span>`;
+    b.children[0].textContent = sp.code;
+    b.children[1].textContent = sp.label;
+    const total = listFor(sp, 1).length;
+    b.children[2].textContent = sp.native ? `${n} / ${total} recorded · model voice` : `Exp. no. ${sp.exp} · tap a STEP below`;
+    const all = sp.native ? total : [1,2,4,5].reduce((a, k) => a + STEP_LISTS[k].length, 0);
+    b.querySelector("i").style.width = (100 * n / all) + "%";
+    b.onclick = () => { step = 1; startSession(sp); };
+    sb.onclick = () => { step = 1; speaker = sp; renderScores(); };
+    if (sp.native) { wrap.append(b, sb); }
+    else {
+      const stepBtn = (label, done, total, go) => {
+        const x = document.createElement("button");
+        x.type = "button"; x.className = "small" + (done >= total ? "" : " primary");
+        x.textContent = `${label} (${done} / ${total})${done >= total ? " ✓" : ""}`;
+        x.onclick = go; return x;
+      };
+      const ps = percState(sp), sv = store.get("survey_" + sp.code);
+      wrap.append(b,
+        stepBtn("STEP 1 · Words: text & audio", countDone(sp, STEP_LISTS[1]), STEP_LISTS[1].length, () => { step = 1; startSession(sp); }),
+        stepBtn("STEP 2 · Words: animations", countDone(sp, STEP_LISTS[2]), STEP_LISTS[2].length, () => { step = 2; startSession(sp); }),
+        stepBtn("STEP 3 · Listening test", ps.answers.length, percTrials(sp).length, () => startPerc(sp)),
+        (() => { const percDone = ps.answers.length >= percTrials(sp).length;
+          const x = stepBtn(percDone ? "STEP 4 · Listen only" : "STEP 4 · Listen only — after STEP 3", countDone(sp, STEP_LISTS[4]), STEP_LISTS[4].length, () => { step = 4; startSession(sp); });
+          x.disabled = !percDone; return x; })(),
+        stepBtn("STEP 5 · Phrases & sentences", countDone(sp, STEP_LISTS[5]), STEP_LISTS[5].length, () => { step = 5; startSession(sp); }),
+        (() => { const x = document.createElement("button"); x.type = "button";
+          x.className = "small" + (sv ? "" : " primary"); x.textContent = sv ? "Survey · アンケート ✓" : "Survey · アンケート（STEP 5 のあと）";
+          x.onclick = () => showSurvey(sp); return x; })(),
+        sb);
+    }
+    box.appendChild(wrap);
+  }
+  show("start");
+}
+
+function startSession(sp, at){
+  speaker = sp; TR = listFor(sp);
+  backToScores = at !== undefined;
+  const d = doneSet(sp);
+  idx = backToScores ? at : TR.findIndex((t) => !d.has(fileName(sp, t)));
+  if (idx < 0) { show("done"); return; }
+  show("session"); renderTrial();
+}
+
+/* ===== スコア画面 ===== */
+function renderScores(){
+  TR = listFor(speaker);
+  const sp = speaker, res = results(sp), d = doneSet(sp), filter = $("scoreFilter").value;
+  const scored = TR.map(t => res[fileName(sp, t)]).filter(Boolean);
+  $("scoresTitle").textContent = sp.native ? `Scores · ${sp.code} (${sp.label})` : `Scores · ${sp.code} (${sp.label}) · STEP ${step}`;
+  const ss = $("scoresSteps"); ss.textContent = "";
+  if (!sp.native) for (const k of [1, 2, 4, 5]) {
+    const x = document.createElement("button"); x.type = "button"; x.className = "small" + (step === k ? " primary" : "");
+    x.textContent = "STEP " + k; x.onclick = () => { step = k; renderScores(); }; ss.appendChild(x);
+  }
+  $("stRec").textContent = `${countDone(sp, TR)} / ${TR.length}`;
+  $("stAvg").textContent = scored.length ? Math.round(scored.reduce((a, r) => a + r.score, 0) / scored.length) : "–";
+  const pr = scored.filter(r => typeof r.pron === "number");
+  $("stPron").textContent = pr.length ? Math.round(pr.reduce((a, r) => a + r.pron, 0) / pr.length) : "–";
+  $("stGood").textContent = scored.filter(r => r.level === "good").length;
+  $("stRetake").textContent = scored.filter(r => r.level === "retake").length;
+  const tb = $("scoreRows"); tb.textContent = "";
+  TR.forEach((t, i) => {
+    const name = fileName(sp, t), r = res[name];
+    if (filter === "retake" && !(r && r.level === "retake")) return;
+    if (filter === "todo" && d.has(name)) return;
+    const tr = document.createElement("tr");
+    const heard = r && r.heard ? `Heard: ${r.heard}${r.heardCorrect ? " ✓" : " ✗"}` : "";
+    const note = r ? [heard, r.issues.length ? r.issues[0] : (r.pronNote || "")].filter(Boolean).join(" · ") : (d.has(name) ? "" : "Not recorded");
+    const cells = [String(i + 1), t.p, t.word, r ? String(r.score) : "–", r && typeof r.pron === "number" ? String(r.pron) : "–", r && r.vowelMs ? String(r.vowelMs) : "–", "", note];
+    cells.forEach((c, k) => { const td = document.createElement("td"); if (k === 0 || k === 3 || k === 4 || k === 5) td.className = "n"; td.textContent = c; tr.appendChild(td); });
+    if (r) { const pill = document.createElement("span"); pill.className = "pill " + r.level; pill.textContent = LEVEL[r.level]; tr.children[6].appendChild(pill); }
+    const td = document.createElement("td"), btn = document.createElement("button");
+    btn.type = "button"; btn.className = "small" + (r && r.level === "retake" ? " primary" : "");
+    btn.textContent = d.has(name) ? "Record again" : "Record";
+    btn.onclick = () => startSession(sp, i);
+    td.appendChild(btn); tr.appendChild(td); tb.appendChild(tr);
+  });
+  show("scores");
+}
+$("scoreFilter").onchange = renderScores;
+
+$("scoresHome").onclick = renderStart;
+$("scoresGo").onclick = () => startSession(speaker);
+$("toScores").onclick = () => { if (!recording) renderScores(); };
+
+/* ===== 1項目の画面 ===== */
+function renderTrial(){
+  const t = TR[idx], P = PATTERNS[t.p];
+  wav = null; lastResult = null; attempt++; $("feedback").hidden = true; $("pronBox").hidden = true;
+  $("player").hidden = true; $("nextBtn").disabled = true; $("status").textContent = "";
+  $("recBtn").textContent = "● Record";
+  $("progressText").textContent = `${speaker.code} · ${idx + 1} / ${TR.length}`;
+  $("progressBar").style.width = (100 * idx / TR.length) + "%";
+  $("patternBadge").textContent = `${t.step ? "STEP " + t.step + " · " : ""}${P.name} · ${P.ja}`;
+  const hide = t.p === "L";
+  $("fileName").textContent = hide ? `Item ${idx + 1}` : fileName(speaker, t) + ".wav";
+  $("instruction").textContent = P.say;
+  $("word").textContent = hide ? "?" : (t.display || t.word);
+  $("word").setAttribute("aria-label", hide ? "Hidden word" : (t.display || t.word));
+  $("cluster").textContent = hide ? (t.accent ? (t.accent === "US" ? "Copy this speaker exactly (American model)" : "Copy this speaker exactly (British model)") : "Listen and repeat") : t.target;
+  $("heardBox").hidden = true; heardChoice = null;
+  prime = { plays: 0, listens: 0, lastAt: 0, recStartAt: 0 };
+  $("prevBtn").disabled = idx === 0;
+
+  $("listenBtn").hidden = !CONFIG.LISTEN_IN.includes(t.p);
+  $("myBtn").hidden = true;
+  const stim = $("stim"); stim.textContent = "";
+  if (t.p === "B") {
+    const n = document.createElement("p"); n.className = "note";
+    n.textContent = "Press ♪ Listen, then press Record and say the word.";
+    stim.append(n);
+  } else if (t.p === "L") {
+    const n = document.createElement("p"); n.className = "note";
+    n.textContent = "You can listen as many times as you like. Then press Record and say it.";
+    stim.append(n);
+  } else if (t.p === "C" || t.p === "D" || t.p === "E") {
+    stim.append(buildPrime(t));
+  }
+}
+
+/* ===== 録音（ノイズ除去なし・WAV） ===== */
+async function startRec(){
+  stream = await navigator.mediaDevices.getUserMedia({ audio: {
+    channelCount: 1, echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+  ctx = new (window.AudioContext || window.webkitAudioContext)();
+  source = ctx.createMediaStreamSource(stream);
+  proc = ctx.createScriptProcessor(4096, 1, 1);
+  chunks = [];
+  proc.onaudioprocess = e => chunks.push(new Float32Array(e.inputBuffer.getChannelData(0)));
+  source.connect(proc); proc.connect(ctx.destination);
+}
+function stopRec(){
+  source.disconnect(); proc.disconnect();
+  stream.getTracks().forEach(t => t.stop());
+  wav = toWav(chunks, ctx.sampleRate);
+  lastResult = grade(analyze(chunks, ctx.sampleRate));
+  showFeedback(lastResult);
+  if (CONFIG.ASSESS_URL && lastResult.score >= 40 && !TR[idx].noAssess) assessPron(TR[idx], to16k(chunks, ctx.sampleRate));
+  ctx.close();
+  $("player").src = URL.createObjectURL(wav); $("myBtn").hidden = false;
+}
+function toWav(parts, rate){
+  const n = parts.reduce((a, p) => a + p.length, 0);
+  const v = new DataView(new ArrayBuffer(44 + n * 2));
+  const s = (o, t) => { for (let k = 0; k < t.length; k++) v.setUint8(o + k, t.charCodeAt(k)); };
+  s(0,"RIFF"); v.setUint32(4, 36 + n * 2, true); s(8,"WAVE"); s(12,"fmt ");
+  v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true);
+  v.setUint32(24,rate,true); v.setUint32(28,rate*2,true); v.setUint16(32,2,true); v.setUint16(34,16,true);
+  s(36,"data"); v.setUint32(40, n * 2, true);
+  let o = 44;
+  for (const p of parts) for (const x of p) { const c = Math.max(-1, Math.min(1, x)); v.setInt16(o, c < 0 ? c * 0x8000 : c * 0x7fff, true); o += 2; }
+  return new Blob([v], { type: "audio/wav" });
+}
+
+/* ===== 見本を聞く（音声ファイル → なければブラウザの読み上げ） ===== */
+let sample = null;
+function speak(text, lang = CONFIG.VOICE_LANG){
+  if (!("speechSynthesis" in window)) { $("status").textContent = "This browser cannot play the sample voice."; return; }
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = lang; u.rate = 0.85;
+  const v = speechSynthesis.getVoices().find(x => x.lang && x.lang.replace("_", "-").startsWith(lang));
+  if (v) u.voice = v;
+  speechSynthesis.cancel(); speechSynthesis.speak(u);
+}
+/* ===== STEP 2：唇・舌のアニメーション（模式図）と静止画（統制条件） ===== */
+let prime = { plays: 0, listens: 0, lastAt: 0, recStartAt: 0 };
+const SEG = {
+  rest: { tip:[150,104], blade:[128,98],  dor:[100,94],  gap:6,  round:0, jaw:0,  mw:44, mh:6,  teeth:0, tt:0 },
+  s:    { tip:[158,82],  blade:[140,87],  dor:[104,92],  gap:3,  round:0, jaw:0,  mw:52, mh:5,  teeth:1, tt:0 },
+  t:    { tip:[162,74],  blade:[143,80],  dor:[104,90],  gap:5,  round:0, jaw:2,  mw:44, mh:9,  teeth:1, tt:1 },
+  p:    { tip:[150,102], blade:[128,96],  dor:[100,92],  gap:0,  round:0, jaw:0,  mw:40, mh:0,  teeth:0, tt:0 },
+  l:    { tip:[162,74],  blade:[142,88],  dor:[100,100], gap:7,  round:0, jaw:3,  mw:44, mh:13, teeth:1, tt:1 },
+  r:    { tip:[147,80],  blade:[134,78],  dor:[106,86],  gap:4,  round:6, jaw:2,  mw:28, mh:11, teeth:0, tt:0 },
+  V:    { tip:[148,114], blade:[126,112], dor:[96,104],  gap:16, round:0, jaw:10, mw:46, mh:26, teeth:0, tt:0 }
+};
+const SEG_OF = { stamp:["s","t","V"], stop:["s","t","V"], test:["t","V","s","t"], fast:["V","s","t"],
+  string:["s","t","r","V"], strong:["s","t","r","V"], spoon:["s","p","V"], slide:["s","l","V"],
+  plate:["p","l","V"], splash:["s","p","l","V"], spray:["s","p","r","V"] };
+const SEG_NAME = { s:"/s/", t:"/t/", p:"/p/", l:"/l/", r:"/r/", V:"vowel" };
+const mixSeg = (a, b, u) => { const o = {}; for (const k in a) o[k] = Array.isArray(a[k]) ? a[k].map((v, i) => v + (b[k][i] - v) * u) : a[k] + (b[k] - a[k]) * u; return o; };
+function sideSVG(k){
+  const [tx,ty] = k.tip, [bx,by] = k.blade, [dx,dy] = k.dor, j = k.jaw;
+  const tongue = `M62 ${178+j} Q${dx} ${dy+j*.4} ${bx} ${by+j*.5} Q${(bx+tx)/2} ${Math.min(by,ty)-3+j*.3} ${tx} ${ty+j*.3} L${tx-5} ${ty+9+j*.3} Q${bx-6} ${by+26+j*.6} 82 ${184+j} Z`;
+  const ul = 84 - k.gap/2, ll = 84 + k.gap/2 + j;
+  return `<svg viewBox="0 0 220 200" role="img" aria-label="Side view of the mouth (schematic)">
+<path d="M66 88 Q80 64 110 58 Q140 54 158 66 Q164 70 168 74" fill="none" stroke="#6B7280" stroke-width="3"/>
+<path d="M58 92 L54 196" stroke="#9AA3B2" stroke-width="3" fill="none"/>
+<rect x="168" y="70" width="8" height="12" rx="2" fill="#FAFAF7" stroke="#9AA3B2"/>
+<rect x="166" y="${ll-2}" width="8" height="12" rx="2" fill="#FAFAF7" stroke="#9AA3B2"/>
+<path d="M120 ${196+j} Q160 ${194+j} 178 ${ll+12}" fill="none" stroke="#9AA3B2" stroke-width="3"/>
+<path d="${tongue}" fill="#E9A0A0" stroke="#B4646A" stroke-width="1.5"/>
+<rect x="${178+k.round}" y="${ul-12}" width="16" height="12" rx="6" fill="#D98A8A"/>
+<rect x="${178+k.round}" y="${ll}" width="16" height="12" rx="6" fill="#D98A8A"/>
+<text x="10" y="18" font-size="10" fill="#6B7280">tongue · side view</text></svg>`;
+}
+function frontSVG(k){
+  const w = k.mw, h = k.mh + k.jaw * .6, cx = 110, cy = 100, rx = w/2, ry = Math.max(h/2, .4);
+  const teeth = k.teeth && h > 2 ? `<rect x="${cx-rx+6}" y="${cy-ry}" width="${w-12}" height="${Math.min(6, ry)}" fill="#FAFAF7"/><rect x="${cx-rx+8}" y="${cy+ry-Math.min(5, ry)}" width="${w-16}" height="${Math.min(5, ry)}" fill="#FAFAF7"/>` : "";
+  const tip = k.tt && h > 6 ? `<ellipse cx="${cx}" cy="${cy-ry+5}" rx="7" ry="3.5" fill="#E9A0A0"/>` : "";
+  return `<svg viewBox="0 0 220 200" role="img" aria-label="Front view of the lips (schematic)">
+<ellipse cx="${cx}" cy="${cy}" rx="${rx+12+(k.round?2:0)}" ry="${ry+10}" fill="#D98A8A"/>
+<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#3B2A2E"/>${teeth}${tip}
+<text x="10" y="18" font-size="10" fill="#6B7280">lips · front view</text></svg>`;
+}
+function makeAnim(box, view, chips){
+  let raf = 0;
+  const draw = st => { box.innerHTML = view === "side" ? sideSVG(st) : frontSVG(st); };
+  const mark = key => { for (const c of chips.children) c.className = "chip" + (c.dataset.k === key ? " on" : ""); };
+  draw(SEG.rest);
+  return (segs, totalMs) => {
+    cancelAnimationFrame(raf);
+    const keys = ["rest", ...segs, "rest"], per = totalMs / (keys.length - 1), hold = per * .55, move = per - hold, t0 = performance.now();
+    const tick = now => {
+      const e = now - t0;
+      if (e >= totalMs) { draw(SEG.rest); mark(""); return; }
+      const i = Math.floor(e / per), f = e - i * per, u = f < hold ? 0 : (f - hold) / move;
+      const ease = u < .5 ? 2*u*u : 1 - Math.pow(-2*u + 2, 2) / 2;
+      draw(mixSeg(SEG[keys[i]], SEG[keys[i+1]], ease)); mark(keys[i]);
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+  };
+}
+/* 見本の音声を流す：wav → mp3 → 読み上げ。長さ（ms）が分かれば onDur に渡す */
+function playSample(t, onDur){
+  if (sample) sample.pause();
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+  const folder = t.accent === "US" ? "audio-us/" : "audio/";
+  const files = ["wav", "mp3"].map(x => CONFIG.MEDIA_BASE + folder + slug(t.word) + "." + x);
+  const lang = t.accent === "US" ? "en-US" : (t.lang || CONFIG.VOICE_LANG);
+  let k = 0, done = false;
+  const tryNext = () => {
+    if (done) return;
+    if (k >= files.length) { done = true; speak((t.display || t.word).replace(/\s*\(.*\)$/, ""), lang); if (onDur) onDur(null); return; }
+    const a = new Audio(files[k++]); sample = a;
+    let failed = false;
+    const fail = () => { if (!failed) { failed = true; tryNext(); } };
+    a.onerror = fail;
+    a.addEventListener("playing", () => { if (onDur) onDur(isFinite(a.duration) ? a.duration * 1000 : null); }, { once: true });
+    a.play().then(() => { done = true; }).catch(fail);
+  };
+  tryNext();
+}
+function buildPrime(t){
+  const wrap = document.createElement("div");
+  wrap.style.cssText = "display:flex;flex-direction:column;align-items:center;gap:10px;width:100%";
+  const segs = SEG_OF[t.word] || ["V"];
+  const chips = document.createElement("div"); chips.className = "row"; chips.style.justifyContent = "center";
+  for (const k of segs) { const c = document.createElement("span"); c.className = "chip"; c.dataset.k = k; c.textContent = SEG_NAME[k]; chips.appendChild(c); }
+  const pics = document.createElement("div"); pics.className = "row"; pics.style.justifyContent = "center";
+  const views = t.p === "C" ? ["front"] : t.p === "D" ? ["side"] : ["front", "side"];
+  const anims = views.map(v => { const b = document.createElement("div"); b.className = "anim"; pics.appendChild(b); return makeAnim(b, v, chips); });
+  const btn = document.createElement("button"); btn.type = "button"; btn.className = "primary"; btn.textContent = "▶ Play";
+  btn.onclick = () => {
+    if (recording) return;
+    prime.plays++; prime.lastAt = performance.now();
+    playSample(t, ms => { if (t.p !== "E") { const total = Math.max(900, (ms || 900) + 500); for (const a of anims) a(segs, total); } });
+  };
+  const note = document.createElement("p"); note.className = "note";
+  note.textContent = t.p === "E" ? "A still picture. Listen, then say the word." : "Schematic animation, timed to the sample voice. Watch, then say the word.";
+  if (t.p === "E") chips.hidden = true;
+  wrap.append(pics, chips, btn, note);
+  return wrap;
+}
+
+$("listenBtn").onclick = () => {
+  if (recording) return;
+  prime.listens++; prime.lastAt = performance.now();
+  playSample(TR[idx]);
+};
+
+/* 付属1：録音のあと「どの語に聞こえたか」を選ぶ */
+let heardChoice = null;
+function showHeard(t){
+  if (!t.choices) return;
+  const box = $("heardChoices"); box.textContent = "";
+  for (const c of t.choices) {
+    const b = document.createElement("button"); b.type = "button"; b.className = "small"; b.textContent = c;
+    b.setAttribute("aria-pressed", "false");
+    b.onclick = () => {
+      heardChoice = c;
+      for (const x of box.children) { x.className = "small" + (x === b ? " primary" : ""); x.setAttribute("aria-pressed", x === b ? "true" : "false"); }
+      $("nextBtn").disabled = false; $("status").textContent = "Thank you. Press Save & next.";
+    };
+    box.appendChild(b);
+  }
+  $("heardBox").hidden = false;
+}
+$("myBtn").onclick = () => { const p = $("player"); p.currentTime = 0; p.play().catch(() => {}); };
+
+$("recBtn").onclick = async () => {
+  if (!recording) {
+    if (sample) sample.pause();
+    if ("speechSynthesis" in window) speechSynthesis.cancel();
+    prime.recStartAt = performance.now();
+    try { await startRec(); } catch (e) { $("status").textContent = "Microphone not available. Allow microphone access and try again."; return; }
+    recording = true; $("recBtn").innerHTML = '<span class="recdot"></span> Stop';
+    $("status").textContent = "Recording… say the word."; $("nextBtn").disabled = true;
+  } else {
+    stopRec(); recording = false; $("recBtn").textContent = "↻ Record again";
+    const t = TR[idx];
+    if (t.choices) {
+      heardChoice = null; showHeard(t); $("nextBtn").disabled = true;
+      $("status").textContent = "Choose the word you heard, then press Save & next.";
+    } else {
+      $("status").textContent = "Press ▶ Play my recording to check it. If it is fine, press Save & next."; $("nextBtn").disabled = false;
+    }
+  }
+};
+
+/* ===== 保存（AWS へアップロード、デモでは端末内） ===== */
+async function save(name){
+  if (DEMO) {
+    local.push({ name: name + ".wav", url: URL.createObjectURL(wav) }); renderLocal(); return;
+  }
+  const r = await fetch(CONFIG.API_URL, { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ speaker: speaker.code, token: TOKEN, filename: name }) });
+  if (!r.ok) throw new Error("server refused (" + r.status + ")");
+  const { url } = await r.json();
+  const put = await fetch(url, { method: "PUT", headers: { "Content-Type": "audio/wav" }, body: wav });
+  if (!put.ok) throw new Error("upload failed (" + put.status + ")");
+}
+$("nextBtn").onclick = async () => {
+  const name = fileName(speaker, TR[idx]);
+  $("nextBtn").disabled = true; $("status").textContent = "Saving…";
+  try { await save(name); }
+  catch (e) { $("status").textContent = "Could not save: " + e.message + ". Check the connection and press Save again."; $("nextBtn").disabled = false; return; }
+  const d = doneSet(speaker); d.add(name); store.set("done_" + speaker.code, [...d]);
+  const res = results(speaker);
+  if (lastResult) {
+    const t = TR[idx];
+    if (t.choices) { lastResult.heard = heardChoice; lastResult.heardCorrect = heardChoice === t.word; }
+    lastResult.primePlays = prime.plays; lastResult.listens = prime.listens;
+    lastResult.msPrimeToRec = prime.lastAt && prime.recStartAt > prime.lastAt ? Math.round(prime.recStartAt - prime.lastAt) : null;
+    lastResult.order = idx + 1;
+    res[name] = lastResult; store.set("res_" + speaker.code, res);
+    if (!DEMO) {
+      const meta = { file: name + ".wav", speaker: speaker.code, exp: speaker.exp, step: t.step, pattern: t.p, word: t.word, target: t.target,
+        order: idx + 1, prime_plays: prime.plays, listens: prime.listens, ms_prime_to_record: lastResult.msPrimeToRec,
+        dur_ms: lastResult.durMs, voiced_ms: lastResult.voicedMs, vowel_est_ms: lastResult.vowelMs,
+        quality: lastResult.score, pron: lastResult.pron ?? null, heard: lastResult.heard ?? null, at: new Date().toISOString() };
+      saveJson(`${speaker.exp}M-${name.split("-").slice(1).join("-")}-${t.p.toLowerCase()}`, meta).catch(() => {});
+    }
+  }
+  if (backToScores) { renderScores(); return; }
+  const next = TR.findIndex((t, i) => i > idx && !d.has(fileName(speaker, t)));
+  if (next < 0) show("done"); else { idx = next; renderTrial(); }
+};
+$("prevBtn").onclick = () => { if (idx > 0 && !recording) { idx--; renderTrial(); } };
+$("backHome").onclick = () => { if (!recording) renderStart(); };
+$("doneHome").onclick = renderStart;
+$("doneScores").onclick = renderScores;
+
+function renderLocal(){
+  $("localFiles").hidden = local.length === 0;
+  const ol = $("fileList"); ol.textContent = "";
+  for (const f of local) {
+    const li = document.createElement("li"), a = document.createElement("a");
+    a.href = f.url; a.download = f.name; a.textContent = f.name; li.appendChild(a); ol.appendChild(li);
+  }
+}
+
+/* ===== STEP 3：知覚実験（ar） ===== */
+const MAX_PLAYS = 2;
+function seeded(str){ let h = 1779033703; for (const c of str) h = Math.imul(h ^ c.charCodeAt(0), 3432918353); return () => { h = Math.imul(h ^ (h >>> 16), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); return ((h ^= h >>> 16) >>> 0) / 4294967296; }; }
+function shuffle(a, rnd){ for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const percCache = {};
+function percTrials(sp){
+  if (percCache[sp.code]) return percCache[sp.code];
+  const rnd = seeded("ar-" + sp.code), id = [], r = [];
+  for (const [contrast, pairs] of Object.entries(PERC_PAIRS))
+    for (const pair of pairs) for (const target of pair)
+      id.push({ task: "id", contrast, target, accent: "GB", options: shuffle([...pair], rnd) });
+  for (const w of RHOTIC) for (const accent of ["GB", "US"])
+    r.push({ task: "r", contrast: "rhotic", target: w, accent, options: ["no-r", "r"] });
+  return (percCache[sp.code] = [...shuffle(id, rnd), ...shuffle(r, rnd)]);
+}
+const percState = sp => store.get("perc_" + sp.code) || { answers: [] };
+let percT0 = 0, percPlaysN = 0;
+
+function playStim(t){
+  const files = t.accent === "US"
+    ? ["wav", "mp3"].map(x => CONFIG.MEDIA_BASE + "audio-us/" + t.target + "." + x)
+    : ["wav", "mp3"].map(x => CONFIG.MEDIA_BASE + "audio/" + t.target + "." + x);
+  const lang = t.accent === "US" ? "en-US" : "en-GB";
+  if (sample) sample.pause();
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+  let k = 0, done = false;
+  const tryNext = () => {
+    if (done) return;
+    if (k >= files.length) { done = true; speak(t.target, lang); return; }
+    const a = new Audio(files[k++]); sample = a;
+    let failed = false;
+    const fail = () => { if (!failed) { failed = true; tryNext(); } };
+    a.onerror = fail;
+    a.play().then(() => { done = true; }).catch(fail);
+  };
+  tryNext();
+}
+
+function startPerc(sp){
+  speaker = sp;
+  $("maxPlays").textContent = MAX_PLAYS;
+  const st = percState(sp), list = percTrials(sp);
+  show("perc");
+  $("percDone").hidden = true;
+  if (st.answers.length >= list.length) { finishPerc(); return; }
+  $("percIntro").hidden = st.answers.length > 0; $("percTrial").hidden = st.answers.length === 0;
+  if (st.answers.length > 0) renderPercTrial();
+  else updatePercProgress();
+}
+function updatePercProgress(){
+  const n = percState(speaker).answers.length, total = percTrials(speaker).length;
+  $("percProgress").textContent = `${speaker.code} · ${Math.min(n + 1, total)} / ${total}`;
+  $("percBar").style.width = (100 * n / total) + "%";
+}
+function renderPercTrial(){
+  const st = percState(speaker), t = percTrials(speaker)[st.answers.length];
+  updatePercProgress();
+  percPlaysN = 0; percT0 = 0;
+  $("percBadge").textContent = t.task === "id" ? "Part 1 · Which word did you hear?" : "Part 2 · R sound or not?";
+  $("percQ").textContent = t.task === "id" ? "Press Play, then choose the word you heard." : "Press Play. Did you hear an R sound at the end?";
+  $("percWord").hidden = t.task !== "r"; $("percWord").textContent = t.target;
+  $("percPlays").textContent = `Plays left: ${MAX_PLAYS}`;
+  $("percPlay").disabled = false;
+  const box = $("percChoices"); box.textContent = "";
+  const label = o => o === "r" ? "With R sound" : o === "no-r" ? "No R sound" : o;
+  for (const o of t.options) {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "speaker"; b.style.alignItems = "center"; b.style.textAlign = "center";
+    b.innerHTML = "<b></b>"; b.firstChild.textContent = label(o); b.disabled = true;
+    b.onclick = () => answerPerc(t, o);
+    box.appendChild(b);
+  }
+}
+$("percStart").onclick = () => { $("percIntro").hidden = true; $("percTrial").hidden = false; renderPercTrial(); };
+$("percPlay").onclick = () => {
+  const t = percTrials(speaker)[percState(speaker).answers.length];
+  if (percPlaysN >= MAX_PLAYS) return;
+  if (!percT0) percT0 = performance.now();
+  percPlaysN++; playStim(t);
+  $("percPlays").textContent = `Plays left: ${MAX_PLAYS - percPlaysN}`;
+  $("percPlay").disabled = percPlaysN >= MAX_PLAYS;
+  for (const b of $("percChoices").children) b.disabled = false;
+};
+function answerPerc(t, choice){
+  const st = percState(speaker);
+  const correct = t.task === "id" ? choice === t.target : choice === (t.accent === "US" ? "r" : "no-r");
+  st.answers.push({ n: st.answers.length + 1, task: t.task, contrast: t.contrast, target: t.target, accent: t.accent,
+    options: t.options, choice, correct, rt_ms: Math.round(performance.now() - percT0), plays: percPlaysN, at: new Date().toISOString() });
+  store.set("perc_" + speaker.code, st);
+  for (const b of $("percChoices").children) b.disabled = true;
+  if (st.answers.length >= percTrials(speaker).length) finishPerc();
+  else setTimeout(renderPercTrial, 400);
+}
+async function finishPerc(){
+  const st = percState(speaker), a = st.answers;
+  $("percIntro").hidden = true; $("percTrial").hidden = true; $("percDone").hidden = false;
+  $("percBar").style.width = "100%"; $("percProgress").textContent = `${speaker.code} · done`;
+  const pct = list => list.length ? Math.round(100 * list.filter(x => x.correct).length / list.length) + "%" : "–";
+  const rt = list => list.length ? (list.reduce((s, x) => s + x.rt_ms, 0) / list.length / 1000).toFixed(1) + " s" : "–";
+  const rows = [["All", a], ["ar vs a (cart–cat)", a.filter(x => x.contrast === "ar-a")], ["ar vs u (cart–cut)", a.filter(x => x.contrast === "ar-u")], ["R sound (car)", a.filter(x => x.contrast === "rhotic")]];
+  const box = $("percStats"); box.textContent = "";
+  for (const [name, list] of rows) {
+    const d = document.createElement("div"); d.className = "card stat";
+    d.innerHTML = '<span class="muted"></span><b></b><span class="muted"></span>';
+    d.children[0].textContent = name; d.children[1].textContent = pct(list); d.children[2].textContent = "Avg. time " + rt(list);
+    box.appendChild(d);
+  }
+  if (st.saved) { $("percSaved").textContent = "Results saved."; return; }
+  if (DEMO) { $("percSaved").textContent = "Demo mode: results are kept on this device."; return; }
+  $("percSaved").textContent = "Saving results…";
+  try {
+    const name = `${speaker.exp}P-ar`;
+    const r = await fetch(CONFIG.API_URL, { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ speaker: speaker.code, token: TOKEN, filename: name, kind: "json" }) });
+    if (!r.ok) throw new Error("server " + r.status);
+    const { url } = await r.json();
+    const body = JSON.stringify({ speaker: speaker.code, exp: speaker.exp, test: "ar", answers: a }, null, 1);
+    const put = await fetch(url, { method: "PUT", headers: { "Content-Type": "application/json" }, body });
+    if (!put.ok) throw new Error("upload " + put.status);
+    st.saved = true; store.set("perc_" + speaker.code, st);
+    $("percSaved").textContent = "Results saved.";
+  } catch (e) { $("percSaved").textContent = "Could not save results (" + e.message + "). Open STEP 3 again to retry."; }
+}
+$("percHome").onclick = renderStart;
+$("percBack").onclick = renderStart;
+
+/* ===== アンケート（STEP 5 のあと、別枠） ===== */
+async function saveJson(name, obj){
+  const r = await fetch(CONFIG.API_URL, { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ speaker: speaker.code, token: TOKEN, filename: name, kind: "json" }) });
+  if (!r.ok) throw new Error("server " + r.status);
+  const { url } = await r.json();
+  const put = await fetch(url, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(obj, null, 1) });
+  if (!put.ok) throw new Error("upload " + put.status);
+}
+function showSurvey(sp){
+  speaker = sp;
+  const f = $("surveyForm"), prev = store.get("survey_" + sp.code);
+  f.reset(); $("surveyMsg").textContent = "";
+  $("surveyWho").textContent = `${sp.code} · ${sp.label}`;
+  if (prev) for (const [k, v] of Object.entries(prev.answers || {})) {
+    const els = f.elements[k]; if (!els) continue;
+    if (els instanceof RadioNodeList) { for (const el of els) if (el.value === v) el.checked = true; } else els.value = v;
+  }
+  if (countDone(sp, STEP_LISTS[5]) < STEP_LISTS[5].length) $("surveyMsg").textContent = "Please finish STEP 5 first if you can. You can still answer now.";
+  show("survey");
+}
+$("surveyForm").onsubmit = async e => {
+  e.preventDefault();
+  const answers = Object.fromEntries(new FormData($("surveyForm")).entries());
+  const rec = { speaker: speaker.code, exp: speaker.exp, at: new Date().toISOString(), answers };
+  store.set("survey_" + speaker.code, rec);
+  if (DEMO) { $("surveyMsg").textContent = "Thank you! (Demo mode: answers are kept on this device.)"; return; }
+  $("surveyMsg").textContent = "Saving…";
+  try { await saveJson(`${speaker.exp}Q-survey`, rec); $("surveyMsg").textContent = "Thank you! Your answers were saved."; }
+  catch (err) { $("surveyMsg").textContent = "Could not save (" + err.message + "). Please press Submit again."; }
+};
+$("surveyHome").onclick = renderStart;
+
+$("demoNote").hidden = !DEMO;
+renderStart();
+</script>
+</body>
+</html>
