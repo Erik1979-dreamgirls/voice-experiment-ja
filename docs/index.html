@@ -86,9 +86,35 @@ fieldset.q label{display:flex;align-items:center;gap:8px;min-height:40px}
 <p class="muted" style="margin:-6px 0 14px">For the native speaker only. These recordings become the sample played by “♪ Listen”. ネイティブ見本の録音用です。</p>
 <div class="grid" id="nativeBox"></div>
 </div>
+<div id="videoSection" style="margin-top:28px">
+<h2>Videos · 日本語の発音の解説ビデオ</h2>
+<p class="muted" style="margin:-6px 0 14px">How Japanese sounds are made. Watch any time. 日本語の音の作り方の解説です。いつでも見られます。</p>
+<div class="row" id="videoList" style="flex-wrap:wrap;gap:8px"></div>
+</div>
 </section>
 
 <!-- Session -->
+<section id="video" hidden>
+<div class="row between" style="margin:16px 0 12px">
+<button id="videoHome" type="button">← Home</button>
+<span id="videoWho" class="muted"></span>
+</div>
+<div class="card" style="text-align:center">
+<span class="badge" id="videoBadge">Video</span>
+<h2 id="videoTitle" style="margin-top:10px"></h2>
+<div id="videoStage" style="min-height:240px"></div>
+<p id="videoCaption" style="font-size:18px;line-height:1.6;min-height:56px;margin:8px 0"></p>
+<p id="videoCaptionEn" class="muted" style="margin:0 0 8px"></p>
+<div class="bar" aria-hidden="true"><i id="videoBar" style="width:0"></i></div>
+<div class="row" style="justify-content:center;gap:8px;margin-top:12px">
+<button id="videoPrev" type="button" class="small">⏮ Back</button>
+<button id="videoPlay" type="button" class="primary">▶ Play</button>
+<button id="videoNext" type="button" class="small">Next ⏭</button>
+<button id="videoSlow" type="button" class="small" aria-pressed="true">🐢 Slow: on</button>
+</div>
+</div>
+</section>
+
 <section id="session" hidden>
 <div class="row between" style="margin:16px 0 12px">
 <button id="backHome" type="button">← Home</button>
@@ -308,6 +334,7 @@ const PATTERNS = {
   L: { name: "Listen only", ja: "音声のみを聞いて録音", say: "No text this time. Press ♪ Listen, then say what you heard." },
   S: { name: "Sentence", ja: "文を読んで録音", say: "Read the sentence aloud at a natural speed. 自然な速さで読んでください。" },
   R: { name: "Pattern R · English spelling", ja: "英語のつづりから外来語で言う", say: "Say this word in Japanese, as a loanword (カタカナ語). 日本語の外来語として言ってください。" },
+  H: { name: "Pattern H · Situation", ja: "場面に合わせて言う", say: "Read the situation and say what you would say, politely, in Japanese. 場面を読んで、ていねいな日本語で言ってください。" },
   G: { name: "Pattern G · Picture", ja: "絵を見て言う", say: "Look at the picture and say what it is in Japanese. 絵を見て、日本語で言ってください。" }
 };
 
@@ -405,6 +432,53 @@ const PIC_JA = [   // [絵, 答えの例（見本音声）]
 ];
 const PIC_NAME_JA  = PIC_JA.map(([pic, ans]) => ({ id: `pic-${pic}`, pic, word: ans, say: ans, target: "picture naming · 絵の命名", lang: "ja-JP", noAssess: true }));
 const PIC_SCENE_JA = ["kitchen", "park", "street"].map(n => ({ id: `scene-${n}`, scene: n, word: "picture: " + n, say: "", target: "picture description · 絵の描写", lang: "ja-JP", noAssess: true }));
+/* ===== Advanced（3回） ===== */
+/* Advanced 1：音節とモーラ。拍の数と音節の数がちがう語（っ・ん・長音） */
+const MORA_WORDS = [   // ねらいに「音節／拍」を書く
+  J("sanpo", "さんぽ", "散歩", "2 syllables / 3 morae · ん"), J("kippu", "きっぷ", "切符", "2 syllables / 3 morae · っ"),
+  J("gakkou", "がっこう", "学校", "2 syllables / 4 morae · っ + long vowel"), J("nippon", "にっぽん", "日本", "2 syllables / 4 morae · っ + ん"),
+  J("toukyou", "とうきょう", "東京", "2 syllables / 4 morae · long vowels"), J("oosaka", "おおさか", "大阪", "3 syllables / 4 morae · long vowel"),
+  J("shinbun", "しんぶん", "新聞", "2 syllables / 4 morae · ん ん"), J("chotto", "ちょっと", "ちょっと", "2 syllables / 3 morae · ょ + っ"),
+  J("hokkaidou", "ほっかいどう", "北海道", "3 syllables / 6 morae"), J("kinou-kyou", "きのう・きょう", "昨日・今日", "3 morae vs 2 morae")
+];
+const MORA_SENT = [
+  ["m01", "がっこうで しんぶんを よみました。", "学校で新聞を読みました。", "mora timing · っ ん long vowel"],
+  ["m02", "ちょっと きっぷを かってきます。", "ちょっと切符を買ってきます。", "mora timing · っ"],
+  ["m03", "とうきょうから おおさかまで しんかんせんで いきます。", "東京から大阪まで新幹線で行きます。", "mora timing · long vowels ん"],
+  ["m04", "ほっかいどうは とても さむいです。", "北海道はとても寒いです。", "mora timing · 6-mora word"]
+];
+/* Advanced 2：丁寧語・敬語 */
+const KEIGO = [
+  J("irasshaimasu", "いらっしゃいます", "いらっしゃいます", "honorific · いる・行く・来る"), J("osshaimasu", "おっしゃいます", "おっしゃいます", "honorific · 言う"),
+  J("meshiagarimasu", "めしあがります", "召し上がります", "honorific · 食べる"), J("gozaimasu", "ございます", "ございます", "polite · ある"),
+  J("moushimasu", "もうします", "申します", "humble · 言う"), J("ukagaimasu", "うかがいます", "伺います", "humble · 行く・聞く"),
+  J("itashimasu", "いたします", "いたします", "humble · する"), J("mairimasu", "まいります", "参ります", "humble · 行く・来る")
+];
+const KEIGO_SENT = [
+  ["k01", "しょうしょう おまちください。", "少々お待ちください。", "polite request · long vowels"],
+  ["k02", "せんせいは なんじに いらっしゃいますか。", "先生は何時にいらっしゃいますか。", "honorific question · rising"],
+  ["k03", "わたしは たなかと もうします。", "私は田中と申します。", "humble self-introduction"],
+  ["k04", "あしたの ごご、うかがっても よろしいでしょうか。", "明日の午後、伺ってもよろしいでしょうか。", "humble request · long phrase"],
+  ["k05", "どうぞ めしあがって ください。", "どうぞ召し上がってください。", "honorific offer"],
+  ["k06", "こちらに おなまえを おかきください。", "こちらにお名前をお書きください。", "polite instruction"]
+];
+/* Advanced 3：ビジネス日本語（電話・メール・会議のきまった言い方と、場面の応答） */
+const BIZ_SENT = [
+  ["b01", "いつも おせわに なっております。", "いつもお世話になっております。", "business greeting"],
+  ["b02", "おそれいりますが、もういちど おねがいできますか。", "恐れ入りますが、もう一度お願いできますか。", "asking politely to repeat"],
+  ["b03", "もうしわけございません。すぐに かくにんいたします。", "申し訳ございません。すぐに確認いたします。", "apology · humble"],
+  ["b04", "かしこまりました。", "かしこまりました。", "acknowledging a request"],
+  ["b05", "よろしく おねがいいたします。", "よろしくお願いいたします。", "closing · long phrase"],
+  ["b06", "おさきに しつれいいたします。", "お先に失礼いたします。", "leaving the office"]
+];
+const BIZ_SITUATIONS = [   // 見本はない（自分で考えて言う）
+  ["s01", "会社に電話をかけました。あいさつをして、自分の名前を言ってください。", "You call a company. Greet the person and say your name."],
+  ["s02", "電話で、相手の言ったことが聞こえませんでした。ていねいに、もう一度言ってもらってください。", "You did not hear what the caller said. Politely ask them to say it again."],
+  ["s03", "上司に、明日の会議の時間を聞いてください。", "Ask your manager what time tomorrow's meeting is."],
+  ["s04", "お客さまに、少し待ってもらうようにお願いしてください。", "Ask a customer to wait a moment."],
+  ["s05", "約束の時間におくれました。あやまってください。", "You are late for an appointment. Apologise."]
+].map(([id, ja, en]) => ({ id, word: ja, display: ja + " / " + en, say: "", target: "situation · free response", lang: "ja-JP", noAssess: true }));
+const sentItems = (step, list) => list.map(([id, word, say, target]) => ({ step, p: "S", id, word, say, target, lang: "ja-JP", vid: "" }));
 const STEP1_WORDS = [...VOWELS, ...CONSONANTS, ...MORAE, ...ACCENT];
 const mk = (step, p, list) => list.map(e => ({ step, p, vid: "", ...e }));
 const STEP_LISTS = {
@@ -414,7 +488,10 @@ const STEP_LISTS = {
       ...mk(4, "L", PAIR_LISTEN.map(t => ({ ...t, media: t.id, id: t.id + "-h" }))), ...mk(4, "L", ACCENT_LISTEN.map(t => ({ ...t, media: t.id, id: t.id + "-h" })))],
   5: [...mk(5, "A", MODALS), ...mk(5, "B", MODALS),
       ...SENTENCES.map(([id, word, say, target]) => ({ step: 5, p: "S", id, word, say, target, lang: "ja-JP", vid: "" }))],
-  6: [...mk(6, "R", LOAN_EN), ...mk(6, "G", PIC_NAME_JA), ...mk(6, "A", COMPOUNDS), ...mk(6, "A", LOAN_KANA), ...mk(6, "G", PIC_SCENE_JA)]   // 外来語（英語のつづり → カタカナ）・絵・複合語・絵の描写
+  6: [...mk(6, "R", LOAN_EN), ...mk(6, "G", PIC_NAME_JA), ...mk(6, "A", COMPOUNDS), ...mk(6, "A", LOAN_KANA), ...mk(6, "G", PIC_SCENE_JA)],   // 外来語（英語のつづり → カタカナ）・絵・複合語・絵の描写
+  7: [...mk(7, "A", MORA_WORDS), ...mk(7, "L", MORA_WORDS.map(t => ({ ...t, media: t.id, id: t.id + "-l" }))), ...sentItems(7, MORA_SENT)],   // Advanced 1：音節とモーラ
+  8: [...mk(8, "A", KEIGO), ...mk(8, "B", KEIGO), ...sentItems(8, KEIGO_SENT)],                                                            // Advanced 2：丁寧語・敬語
+  9: [...sentItems(9, BIZ_SENT), ...mk(9, "L", BIZ_SENT.map(([id, word, say, target]) => J(id + "-l", word, say, target, { media: id }))), ...mk(9, "H", BIZ_SITUATIONS)]   // Advanced 3：ビジネス日本語
 };
 const TRIALS = STEP_LISTS[1];
 /* STEP 3 知覚実験：長短・促音・アクセント（2択） */
@@ -432,7 +509,8 @@ const PERC_PAIRS = {
   accent: [["ame-hl","ame-lh"],["hashi-hl","hashi-lh"],["kaki-hl","kaki-lh"]]                            // アクセント
 };
 /* ネイティブ見本：各語を1回ずつ（?s=JN で開く） */
-const NATIVE_TRIALS = [...STEP1_WORDS, ...PRIME_WORDS, ...PAIR_LISTEN, ...MODALS, ...COMPOUNDS, ...LOAN_KANA,
+const NATIVE_TRIALS = [...STEP1_WORDS, ...PRIME_WORDS, ...PAIR_LISTEN, ...MODALS, ...COMPOUNDS, ...LOAN_KANA, ...MORA_WORDS, ...KEIGO,
+  ...[...MORA_SENT, ...KEIGO_SENT, ...BIZ_SENT].map(([id, word, say, target]) => J(id, word, say, target)),
   ...Object.entries(PERC_ITEMS).map(([id, [word, say]]) => J(id, word, say, "listening test")),
   ...SENTENCES.map(([id, word, say, target]) => J(id, word, say, target))]
   .filter((e, i, a) => a.findIndex(x => x.id === e.id) === i)
@@ -480,7 +558,7 @@ const doneSet = sp => new Set(store.get("done_" + sp.code) || []);
 const slug = w => w.toLowerCase().replace(/[^a-z]+/g, "-");
 const fileName = (sp, t) => `${sp.exp}${t.p}-${t.id || slug(t.word)}`;
 
-function show(id){ for (const s of ["start","session","done","scores","perc","survey"]) $(s).hidden = s !== id; window.scrollTo(0, 0); }
+function show(id){ for (const s of ["start","session","done","scores","perc","survey","video"]) $(s).hidden = s !== id; window.scrollTo(0, 0); }
 const results = sp => store.get("res_" + sp.code) || {};
 let lastResult = null, backToScores = false;
 
@@ -604,7 +682,7 @@ function renderStart(){
   $("noLink").hidden = onlyNative || !!me;
   for (const sp of (onlyNative ? [NATIVE] : me ? [me] : [])) {
     const box = sp.native ? $("nativeBox") : $("speakers");
-    const n = sp.native ? countDone(sp, NATIVE_TRIALS) : [1,2,4,5,6].reduce((a, k) => a + countDone(sp, STEP_LISTS[k]), 0);
+    const n = sp.native ? countDone(sp, NATIVE_TRIALS) : [1,2,4,5,6,7,8,9].reduce((a, k) => a + countDone(sp, STEP_LISTS[k]), 0);
     const wrap = document.createElement("div");
     wrap.style.cssText = "display:flex;flex-direction:column;gap:8px";
     const sb = document.createElement("button");
@@ -617,12 +695,14 @@ function renderStart(){
     b.children[1].textContent = sp.label;
     const total = listFor(sp, 1).length;
     b.children[2].textContent = sp.native ? `${n} / ${total} recorded · model voice` : `Exp. no. ${sp.exp} · tap a STEP below`;
-    const all = sp.native ? total : [1,2,4,5,6].reduce((a, k) => a + STEP_LISTS[k].length, 0);
+    const all = sp.native ? total : [1,2,4,5,6,7,8,9].reduce((a, k) => a + STEP_LISTS[k].length, 0);
     b.querySelector("i").style.width = (100 * n / all) + "%";
     b.onclick = () => { step = 1; startSession(sp); };
     sb.onclick = () => { step = 1; speaker = sp; renderScores(); };
     if (sp.native) { wrap.append(b, sb); }
     else {
+      const prog = document.createElement("p"); prog.className = "muted"; prog.style.margin = "0";
+      prog.textContent = `${sp.code} · ${n} recorded · 録音した数`;
       const stepBtn = (label, done, total, go) => {
         const x = document.createElement("button");
         x.type = "button"; x.className = "small" + (done >= total ? "" : " primary");
@@ -630,7 +710,8 @@ function renderStart(){
         x.onclick = go; return x;
       };
       const ps = percState(sp), sv = store.get("survey_" + sp.code);
-      wrap.append(b,
+      const head = t => { const h = document.createElement("h3"); h.textContent = t; h.style.margin = "14px 0 2px"; h.style.fontSize = "16px"; return h; };
+      wrap.append(prog, head("Basic · 基礎"),
         stepBtn("STEP 1 · Words: text & audio", countDone(sp, STEP_LISTS[1]), STEP_LISTS[1].length, () => { step = 1; startSession(sp); }),
         stepBtn("STEP 2 · Words: animations", countDone(sp, STEP_LISTS[2]), STEP_LISTS[2].length, () => { step = 2; startSession(sp); }),
         stepBtn("STEP 3 · Listening test (length, っ, accent)", ps.answers.length, percTrials(sp).length, () => startPerc(sp)),
@@ -642,6 +723,10 @@ function renderStart(){
         (() => { const x = document.createElement("button"); x.type = "button";
           x.className = "small" + (sv ? "" : " primary"); x.textContent = sv ? "Survey · アンケート ✓" : "Survey · アンケート（STEP 5 のあと）";
           x.onclick = () => showSurvey(sp); return x; })(),
+        head("Advanced · 上級"),
+        stepBtn("Advanced 1 · Syllables and morae · 音節とモーラ", countDone(sp, STEP_LISTS[7]), STEP_LISTS[7].length, () => { step = 7; startSession(sp); }),
+        stepBtn("Advanced 2 · Polite Japanese · 丁寧語・敬語", countDone(sp, STEP_LISTS[8]), STEP_LISTS[8].length, () => { step = 8; startSession(sp); }),
+        stepBtn("Advanced 3 · Business Japanese · ビジネス日本語", countDone(sp, STEP_LISTS[9]), STEP_LISTS[9].length, () => { step = 9; startSession(sp); }),
         sb);
     }
     box.appendChild(wrap);
@@ -827,14 +912,14 @@ function renderTrial(){
   $("recBtn").textContent = "● Record";
   $("progressText").textContent = `${speaker.code} · ${idx + 1} / ${TR.length}`;
   $("progressBar").style.width = (100 * idx / TR.length) + "%";
-  $("patternBadge").textContent = `${t.step ? "STEP " + t.step + " · " : ""}${P.name} · ${P.ja}`;
+  $("patternBadge").textContent = `${t.step ? (t.step >= 7 ? "Advanced " + (t.step - 6) : "STEP " + t.step) + " · " : ""}${P.name} · ${P.ja}`;
   const hide = t.p === "L" || t.p === "G";
   $("fileName").textContent = hide ? `Item ${idx + 1}` : fileName(speaker, t) + ".wav";
   $("instruction").textContent = t.scene ? "Look at the picture. You have 30 seconds to plan. Then press Record and describe it in Japanese for up to 45 seconds: the place, the people and what they are doing. 絵を見て、どこで、だれが、何をしているかを日本語で説明してください。" : P.say;
   $("word").hidden = t.p === "G";
   $("word").textContent = hide ? "?" : (t.display || t.word);
   $("word").setAttribute("aria-label", hide ? "Hidden word" : (t.display || t.word));
-  $("cluster").textContent = t.p === "G" ? t.target : hide ? (t.accent ? (t.accent === "US" ? "Copy this speaker exactly (American model)" : "Copy this speaker exactly (British model)") : "Listen and repeat") : t.target;
+  $("cluster").textContent = t.p === "G" || t.p === "H" ? t.target : hide ? (t.accent ? (t.accent === "US" ? "Copy this speaker exactly (American model)" : "Copy this speaker exactly (British model)") : "Listen and repeat") : t.target;
   $("heardBox").hidden = true; heardChoice = null;
   prime = { plays: 0, listens: 0, lastAt: 0, recStartAt: 0 };
   $("prevBtn").disabled = idx === 0;
@@ -1271,6 +1356,89 @@ $("surveyForm").onsubmit = async e => {
 $("surveyHome").onclick = renderStart;
 
 $("demoNote").hidden = !DEMO;
+const HEAD = (hl = "", extra = "") => `<svg viewBox="0 0 320 220" style="width:100%;max-width:440px">
+  <style>.pulse{animation:pl 1.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes pl{0%,100%{opacity:.35;transform:scale(.8)}50%{opacity:.9;transform:scale(1.15)}}</style>
+  <path d="M250 20 Q170 10 120 40 Q92 58 88 80 L64 96 Q58 102 66 106 L84 110 L80 122 Q76 128 84 132 L82 142 Q80 152 92 154 Q110 156 112 172 L114 210 L250 210 Z" fill="#F6E1D3" stroke="#7A5240" stroke-width="2.5"/>
+  <path d="M86 112 Q120 104 150 108 Q190 112 210 128 L214 150" fill="none" stroke="#B06A5A" stroke-width="3"/>
+  <path d="M88 124 Q130 138 176 132 Q200 128 212 146" fill="#E58A8A" stroke="#B05050" stroke-width="2.5"/>
+  <rect x="88" y="104" width="8" height="9" fill="#fff" stroke="#999"/><rect x="88" y="124" width="8" height="8" fill="#fff" stroke="#999"/>
+  <path d="M212 146 L214 205" stroke="#B06A5A" stroke-width="5"/>
+  ${hl}${extra}</svg>`;
+const SPOT = (x, y, c = "#D9363E") => `<circle class="pulse" cx="${x}" cy="${y}" r="13" fill="${c}"/>`;
+const WAVE = (amp, freq, col = "#3B6EA5", y = 110) => { let d = `M10 ${y}`; for (let x = 10; x <= 310; x += 3) d += ` L${x} ${(y - amp * Math.sin((x - 10) / 300 * freq * 2 * Math.PI)).toFixed(1)}`;
+  return `<path d="${d}" fill="none" stroke="${col}" stroke-width="3"/>`; };
+const BOX = (items, y = 90, col = "#3B6EA5") => items.map((t, i, a) => { const w = 260 / a.length, x = 30 + i * w;
+  return `<rect x="${x + 3}" y="${y}" width="${w - 6}" height="56" rx="8" fill="#fff" stroke="${col}" stroke-width="2.5"/><text x="${x + w / 2}" y="${y + 37}" text-anchor="middle" font-size="24">${t}</text>`; }).join("");
+const PANEL = (inner, note = "") => `<svg viewBox="0 0 320 220" style="width:100%;max-width:440px">${inner}<text x="160" y="205" text-anchor="middle" font-size="14" fill="#555">${note}</text></svg>`;
+const PITCH = (morae, hl) => { const w = 240 / morae.length; let d = "", dots = "";
+  morae.forEach((m, i) => { const x = 40 + w * i + w / 2, y = hl[i] === "H" ? 70 : 120; d += (i ? " L" : "M") + `${x} ${y}`; dots += `<circle cx="${x}" cy="${y}" r="7" fill="#D9363E"/><text x="${x}" y="170" text-anchor="middle" font-size="24">${m}</text>`; });
+  return `<path d="${d}" stroke="#D9363E" stroke-width="3" fill="none"/>${dots}`; };
+const VIDEOS = [
+  { id: "mora", title: "Vowels and morae · 母音と拍（モーラ）", slides: [
+    { svg: PANEL(BOX(["あ", "い", "う", "え", "お"]), "five vowels · 5つの母音"),
+      say: "日本語の母音は、あ、い、う、え、おの5つです。英語より数が少なく、一つ一つがはっきりしています。", en: "Japanese has five vowels: a, i, u, e, o. Each one is short and clear." },
+    { svg: HEAD(SPOT(84, 118), ""), say: "うは、くちびるを丸めません。くちびるを少し横に開いたまま、うと言います。", en: "The Japanese u is said without rounding the lips. Keep the lips relaxed." },
+    { svg: PANEL(BOX(["と", "け", "い"], 70) + `<text x="160" y="160" text-anchor="middle" font-size="18">3 beats · 3拍</text>`, "each beat takes the same time · 1拍は同じ長さ"),
+      say: "日本語は、拍、モーラという同じ長さの単位で話します。とけいは、と、け、いの3拍です。", en: "Japanese is timed by morae, beats of equal length. To-ke-i has three beats." },
+    { svg: PANEL(BOX(["お", "ば", "あ", "さ", "ん"], 70) + `<text x="160" y="160" text-anchor="middle" font-size="18">おばさん 4 · おばあさん 5</text>`, "a long vowel is one more beat · 長い音は1拍ふえる"),
+      say: "長い母音は、1拍ふえます。おばさんは4拍、おばあさんは5拍です。長さで意味が変わります。", en: "A long vowel adds one beat. Obasan has four beats, obaasan has five, and the meaning changes." },
+    { svg: PANEL(BOX(["き", "っ", "て"], 70) + `<text x="160" y="160" text-anchor="middle" font-size="18">っ = 1 silent beat · 1拍止まる</text>`, "きて 2 · きって 3"),
+      say: "小さいっは、1拍のあいだ、息を止めます。きては2拍、きっては3拍です。", en: "The small tsu is one beat of silence. Kite has two beats, kitte has three." },
+    { svg: PANEL(BOX(["ほ", "ん"], 70) + `<text x="160" y="160" text-anchor="middle" font-size="18">ん = 1 beat · 1拍</text>`, "ん is a beat by itself · んも1拍"),
+      say: "んも、それだけで1拍です。ほんは2拍、せんせいは4拍です。手をたたきながら言ってみましょう。", en: "N is a beat by itself. Hon has two beats, sensei has four. Try clapping the beats." }
+  ] },
+  { id: "consonants", title: "Japanese consonants · 日本語の子音の作り方", slides: [
+    { svg: HEAD(SPOT(108, 108)), say: "ら行は、舌の先で、歯ぐきを一度だけ軽くはじきます。英語のRやLとはちがいます。", en: "Ra-ri-ru-re-ro: tap the tip of the tongue once on the gum ridge. It is not English R or L." },
+    { svg: HEAD(SPOT(84, 118)), say: "ふは、上の歯を使いません。くちびるを近づけて、息を通します。", en: "Fu does not use the teeth. Bring the lips close together and let the air through." },
+    { svg: HEAD(SPOT(108, 108)), say: "つは、舌の先を歯ぐきにつけてから、すっと離します。ツ、ツ、ツ。", en: "Tsu: touch the gum ridge with the tongue tip, then release it with a hiss: ts." },
+    { svg: HEAD(SPOT(150, 106)), say: "し、ち、じは、舌を少し後ろの、かたい上あごに近づけます。", en: "Shi, chi and ji are made a little further back, near the hard palate." },
+    { svg: PANEL(BOX(["さんぽ", "ほんと", "りんご"], 60) + `<text x="65" y="150" text-anchor="middle" font-size="16">m</text><text x="160" y="150" text-anchor="middle" font-size="16">n</text><text x="255" y="150" text-anchor="middle" font-size="16">ŋ</text>`, "ん changes with the next sound · ん は次の音で変わる"),
+      say: "んの音は、次の音によって変わります。さんぽではm、ほんとうではn、りんごではngに近くなります。", en: "N changes with the next sound: m in sanpo, n in hontou, ng in ringo." },
+    { svg: HEAD(SPOT(213, 175, "#3B6EA5")), say: "が、ざ、だ、ばは、のどをふるわせます。のどに手を当てて、かとが、たとだを比べてみましょう。", en: "Ga, za, da and ba are voiced. Put your hand on your throat and compare ka and ga, ta and da." }
+  ] },
+  { id: "accent", title: "Pitch accent and intonation · アクセントとイントネーション", slides: [
+    { svg: PANEL(PITCH(["は", "し"], "HL"), "箸 chopsticks · high → low"), say: "日本語のアクセントは、音の高さです。はしは、高い、低いで、お箸です。", en: "Japanese accent is pitch. Hashi high-low means chopsticks." },
+    { svg: PANEL(PITCH(["は", "し"], "LH"), "橋 bridge · low → high"), say: "低い、高いで言うと、橋になります。強さではなく、高さで区別します。", en: "Low-high means bridge. The difference is pitch, not loudness." },
+    { svg: PANEL(PITCH(["あ", "め"], "HL"), "雨 rain"), say: "雨は、高い、低い。", en: "Ame, rain: high-low." },
+    { svg: PANEL(PITCH(["あ", "め"], "LH"), "飴 candy"), say: "飴は、低い、高い。高さを聞き分けてみましょう。", en: "Ame, candy: low-high. Listen for the difference in pitch." },
+    { svg: PANEL(`<path d="M40 130 L200 130 Q250 128 280 70" stroke="#D9363E" stroke-width="4" fill="none"/><text x="160" y="170" text-anchor="middle" font-size="20">いきますか ↗</text>`, "questions go up at the end · 質問は最後が上がる"),
+      say: "質問のときは、文の最後のかを上げます。いきますか。", en: "In a question, the voice goes up on the final ka: ikimasu ka?" },
+    { svg: PANEL(`<path d="M40 80 Q160 90 280 140" stroke="#3B6EA5" stroke-width="4" fill="none"/><text x="160" y="170" text-anchor="middle" font-size="20">いきます ↘</text>`, "statements go down · ふつうの文は下がる"),
+      say: "ふつうの文は、最後が自然に下がります。ていねいな言い方でも同じです。", en: "In a statement, the voice falls at the end. Polite speech works the same way." }
+  ] }
+];
+let VID = null, VIDX = 0, VPLAY = false, VSLOW = true;
+function renderVideoList(){
+  const box = $("videoList"); box.textContent = "";
+  for (const v of VIDEOS) { const b = document.createElement("button"); b.type = "button"; b.className = "small"; b.textContent = "▶ " + v.title; b.onclick = () => openVideo(v.id); box.append(b); }
+}
+function openVideo(id){
+  VID = VIDEOS.find(v => v.id === id); VIDX = 0; VPLAY = false;
+  $("videoTitle").textContent = VID.title; $("videoWho").textContent = speaker ? speaker.code : "";
+  show("video"); renderSlide();
+  try { const log = store.get("videos") || {}; log[id] = (log[id] || 0) + 1; store.set("videos", log); } catch (e) {}
+}
+function renderSlide(){
+  const sl = VID.slides[VIDX];
+  $("videoStage").innerHTML = sl.svg; $("videoCaption").textContent = sl.say; $("videoCaptionEn").textContent = sl.en || "";
+  $("videoBadge").textContent = `Video · ${VIDX + 1} / ${VID.slides.length}`;
+  $("videoBar").style.width = (100 * (VIDX + 1) / VID.slides.length) + "%";
+  $("videoPrev").disabled = VIDX === 0; $("videoNext").disabled = VIDX === VID.slides.length - 1;
+  $("videoPlay").textContent = VPLAY ? "⏸ Pause" : "▶ Play";
+  if (VPLAY) sayThen(sl.say, () => { if (!VPLAY) return; if (VIDX < VID.slides.length - 1) { VIDX++; renderSlide(); } else { VPLAY = false; $("videoPlay").textContent = "↻ Play again"; } });
+}
+function sayThen(text, after){
+  if (!("speechSynthesis" in window)) { setTimeout(after, 6000); return; }
+  const u = new SpeechSynthesisUtterance(text); u.lang = "ja-JP"; u.rate = VSLOW ? 0.8 : 1;
+  const v = speechSynthesis.getVoices().find(x => x.lang && x.lang.replace("_", "-").startsWith("ja")); if (v) u.voice = v;
+  u.onend = () => setTimeout(after, 1200); speechSynthesis.cancel(); speechSynthesis.speak(u);
+}
+$("videoPlay").onclick = () => { VPLAY = !VPLAY; if (!VPLAY && "speechSynthesis" in window) speechSynthesis.cancel(); if (VPLAY && VIDX === VID.slides.length - 1 && $("videoPlay").textContent.startsWith("↻")) VIDX = 0; renderSlide(); };
+$("videoNext").onclick = () => { if (VIDX < VID.slides.length - 1) { VIDX++; renderSlide(); } };
+$("videoPrev").onclick = () => { if (VIDX > 0) { VIDX--; renderSlide(); } };
+$("videoSlow").onclick = () => { VSLOW = !VSLOW; $("videoSlow").textContent = VSLOW ? "🐢 Slow: on" : "🐢 Slow: off"; $("videoSlow").setAttribute("aria-pressed", VSLOW); };
+$("videoHome").onclick = () => { VPLAY = false; if ("speechSynthesis" in window) speechSynthesis.cancel(); renderStart(); };
+renderVideoList();
 /* 各画面のいちばん下に「上に戻る」ボタン */
 for (const sec of document.querySelectorAll("main > section, section[id]")) {
   if (sec.querySelector(":scope > .toTop")) continue;
