@@ -411,8 +411,18 @@ const COMPOUNDS = [
   J("hanabi", "はなび", "花火", "compound · rendaku (ひ → び)"), J("yukidaruma", "ゆきだるま", "雪だるま", "compound · accent"),
   J("natsuyasumi", "なつやすみ", "夏休み", "compound · accent"), J("asagohan", "あさごはん", "朝ご飯", "compound · accent"),
   J("denwabangou", "でんわばんごう", "電話番号", "compound · rendaku (はんごう → ばんごう) + long vowel"),
-  J("toukyoueki", "とうきょうえき", "東京駅", "compound · long vowels + ょ")
+  J("toukyoueki", "とうきょうえき", "東京駅", "compound · long vowels + ょ"),
+  J("hoshigaki", "ほしがき", "干し柿", "compound · rendaku (かき → がき)")
 ];
+/* 複合語のもとの語（単独で）。STEP 1 の同じ語とファイル名が重ならないよう ID に -c を付ける */
+const COMPOUND_PARTS = [
+  J("hon-c", "ほん", "本", "part of ほんだな"), J("tana-c", "たな", "棚", "part of ほんだな · た → だ"),
+  J("ame-c", "あめ（雨）", "雨", "part of あまがさ · あめ → あま"), J("kasa-c", "かさ", "傘", "part of あまがさ · か → が"),
+  J("hana-c", "はな（花）", "花", "part of はなび"), J("hi-c", "ひ（火）", "火", "part of はなび · ひ → び"),
+  J("hoshi-c", "ほし（干し）", "干し", "part of ほしがき"), J("kaki-c", "かき（柿）", "柿", "part of ほしがき · か → が")
+];
+/* 同じ複合語を「漢字」から読む条件（ひらがなの条件と分けて、ID に -kj を付ける） */
+const COMPOUNDS_KANJI = COMPOUNDS.map(t => J(t.id + "-kj", t.say, t.say, t.target + " · from kanji", { display: t.say }));
 /* 9. STEP 6：外来語。同じ語を「英語のつづり（R）」と「カタカナ（A）」の2つの条件で録音する。英語のつづりを先に出す */
 const LOANS = [   // [ID, カタカナ, 英語のつづり, ねらい]
   ["poppukoon", "ポップコーン", "popcorn", "loanword · っ + long vowel"], ["koohii", "コーヒー", "coffee", "loanword · long vowels"],
@@ -445,7 +455,9 @@ const MORA_SENT = [
   ["m01", "がっこうで しんぶんを よみました。", "学校で新聞を読みました。", "mora timing · っ ん long vowel"],
   ["m02", "ちょっと きっぷを かってきます。", "ちょっと切符を買ってきます。", "mora timing · っ"],
   ["m03", "とうきょうから おおさかまで しんかんせんで いきます。", "東京から大阪まで新幹線で行きます。", "mora timing · long vowels ん"],
-  ["m04", "ほっかいどうは とても さむいです。", "北海道はとても寒いです。", "mora timing · 6-mora word"]
+  ["m04", "ほっかいどうは とても さむいです。", "北海道はとても寒いです。", "mora timing · 6-mora word"],
+  ["m05", "やくして ください。", "訳してください。", "vowel devoicing · く(し) in やくして, す"],
+  ["m06", "やくぶつ ですか。", "薬物ですか。", "vowel devoicing · く in やくぶつ, す in です + rising question"]
 ];
 /* Advanced 2：丁寧語・敬語 */
 const KEIGO = [
@@ -488,7 +500,9 @@ const STEP_LISTS = {
       ...mk(4, "L", PAIR_LISTEN.map(t => ({ ...t, media: t.id, id: t.id + "-h" }))), ...mk(4, "L", ACCENT_LISTEN.map(t => ({ ...t, media: t.id, id: t.id + "-h" })))],
   5: [...mk(5, "A", MODALS), ...mk(5, "B", MODALS),
       ...SENTENCES.map(([id, word, say, target]) => ({ step: 5, p: "S", id, word, say, target, lang: "ja-JP", vid: "" }))],
-  6: [...mk(6, "R", LOAN_EN), ...mk(6, "G", PIC_NAME_JA), ...mk(6, "A", COMPOUNDS), ...mk(6, "A", LOAN_KANA), ...mk(6, "G", PIC_SCENE_JA)],   // 外来語（英語のつづり → カタカナ）・絵・複合語・絵の描写
+  6: [...mk(6, "R", LOAN_EN), ...mk(6, "A", COMPOUND_PARTS), ...mk(6, "A", COMPOUNDS), ...mk(6, "G", PIC_NAME_JA),
+      ...mk(6, "A", LOAN_KANA), ...mk(6, "A", COMPOUNDS_KANJI), ...mk(6, "G", PIC_SCENE_JA)],
+      // 外来語（英語のつづり）→ 複合語のもとの語 → 複合語（ひらがな）→ 絵 → 外来語（カタカナ）→ 複合語（漢字）→ 絵の描写
   7: [...mk(7, "A", MORA_WORDS), ...mk(7, "L", MORA_WORDS.map(t => ({ ...t, media: t.id, id: t.id + "-l" }))), ...sentItems(7, MORA_SENT)],   // Advanced 1：音節とモーラ
   8: [...mk(8, "A", KEIGO), ...mk(8, "B", KEIGO), ...sentItems(8, KEIGO_SENT)],                                                            // Advanced 2：丁寧語・敬語
   9: [...sentItems(9, BIZ_SENT), ...mk(9, "L", BIZ_SENT.map(([id, word, say, target]) => J(id + "-l", word, say, target, { media: id }))), ...mk(9, "H", BIZ_SITUATIONS)]   // Advanced 3：ビジネス日本語
@@ -509,7 +523,7 @@ const PERC_PAIRS = {
   accent: [["ame-hl","ame-lh"],["hashi-hl","hashi-lh"],["kaki-hl","kaki-lh"]]                            // アクセント
 };
 /* ネイティブ見本：各語を1回ずつ（?s=JN で開く） */
-const NATIVE_TRIALS = [...STEP1_WORDS, ...PRIME_WORDS, ...PAIR_LISTEN, ...MODALS, ...COMPOUNDS, ...LOAN_KANA, ...MORA_WORDS, ...KEIGO,
+const NATIVE_TRIALS = [...STEP1_WORDS, ...PRIME_WORDS, ...PAIR_LISTEN, ...MODALS, ...COMPOUNDS, ...COMPOUND_PARTS, ...LOAN_KANA, ...MORA_WORDS, ...KEIGO,
   ...[...MORA_SENT, ...KEIGO_SENT, ...BIZ_SENT].map(([id, word, say, target]) => J(id, word, say, target)),
   ...Object.entries(PERC_ITEMS).map(([id, [word, say]]) => J(id, word, say, "listening test")),
   ...SENTENCES.map(([id, word, say, target]) => J(id, word, say, target))]
