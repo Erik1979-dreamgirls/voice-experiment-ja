@@ -51,6 +51,9 @@ th{color:var(--muted);font-weight:600}
 td.n{text-align:right;font-variant-numeric:tabular-nums}
 .pill{display:inline-block;padding:2px 10px;border-radius:999px;font-weight:600;font-size:13px;border:1.5px solid}
 .small{min-height:40px;padding:0 12px;font-size:14px}
+.pic svg{display:block;width:100%;max-width:260px;margin:10px auto;background:#fff;border:1px solid #ddd;border-radius:12px}
+.pic.scene svg{max-width:560px}
+.toTop{text-align:center;margin:18px 0 8px}
 .anim{width:220px;height:200px;background:#FBFAF7;border:1px solid var(--line);border-radius:12px}
 .anim svg{width:100%;height:100%;display:block}
 .chip{display:inline-block;padding:4px 10px;border-radius:999px;border:1px solid var(--line);font-size:14px;color:var(--muted)}
@@ -74,9 +77,10 @@ fieldset.q label{display:flex;align-items:center;gap:8px;min-height:40px}
 
 <!-- Start: choose speaker -->
 <section id="start">
-<h2 style="margin-top:16px">Who is recording now?</h2>
+<h2 style="margin-top:16px" id="startTitle">Your recording page · あなたの録音ページ</h2>
+<p class="demo" id="noLink" hidden>Please open this page from the personal link you received by email. メールで届いたあなた専用のリンクから開いてください。</p>
 <p class="muted" style="margin:-6px 0 14px">Record in pairs: one speaker and one assistant. The assistant plays the material, the speaker says the word. ふたりで録音します。</p>
-<div class="grid" id="speakers"></div>
+<div class="grid" id="speakers" style="max-width:420px"></div>
 <div id="nativeSection" style="margin-top:28px">
 <h2>Model voice · native speaker</h2>
 <p class="muted" style="margin:-6px 0 14px">For the native speaker only. These recordings become the sample played by “♪ Listen”. ネイティブ見本の録音用です。</p>
@@ -87,7 +91,7 @@ fieldset.q label{display:flex;align-items:center;gap:8px;min-height:40px}
 <!-- Session -->
 <section id="session" hidden>
 <div class="row between" style="margin:16px 0 12px">
-<button id="backHome" type="button">← Speakers</button>
+<button id="backHome" type="button">← Home</button>
 <span id="progressText" class="muted"></span>
 <button id="toScores" type="button" class="small">Scores</button>
 </div>
@@ -275,7 +279,7 @@ fieldset.q label{display:flex;align-items:center;gap:8px;min-height:40px}
 <script>
 /* ===== 設定 ===== */
 const CONFIG = {
-  API_URL: "",          // 例: "https://xxxx.execute-api.ap-northeast-1.amazonaws.com/upload-url"（空ならデモモード）
+  API_URL: "https://0tsvjuvenf.execute-api.ap-northeast-1.amazonaws.com/upload-url",          // 例: "https://xxxx.execute-api.ap-northeast-1.amazonaws.com/upload-url"（空ならデモモード）
   ASSESS_LOCALE: "ja-JP", // 発音評価の言語
   ASSESS_URL: "",       // 発音評価（Azure）: "https://xxxx.execute-api.ap-northeast-1.amazonaws.com/assess"（空なら発音評価なし）
   LISTEN_IN: ["B","L"], // 録音画面に「Listen」ボタンを出すパターン（Aは文字だけの条件なので出さない）
@@ -302,7 +306,9 @@ const PATTERNS = {
   E: { name: "Pattern E · Still picture (control)", ja: "静止画を見て録音（統制条件）", say: "Press ▶ Play and look at the picture. Then say the word." },
   N: { name: "Model voice", ja: "ネイティブ見本", say: "Say the item once, clearly and at a natural speed." },
   L: { name: "Listen only", ja: "音声のみを聞いて録音", say: "No text this time. Press ♪ Listen, then say what you heard." },
-  S: { name: "Sentence", ja: "文を読んで録音", say: "Read the sentence aloud at a natural speed. 自然な速さで読んでください。" }
+  S: { name: "Sentence", ja: "文を読んで録音", say: "Read the sentence aloud at a natural speed. 自然な速さで読んでください。" },
+  R: { name: "Pattern R · English spelling", ja: "英語のつづりから外来語で言う", say: "Say this word in Japanese, as a loanword (カタカナ語). 日本語の外来語として言ってください。" },
+  G: { name: "Pattern G · Picture", ja: "絵を見て言う", say: "Look at the picture and say what it is in Japanese. 絵を見て、日本語で言ってください。" }
 };
 
 /* ===== 日本語版の録音語彙（案） =====
@@ -372,6 +378,33 @@ const SENTENCES = [  // [ID, ひらがな, 漢字かな交じり（見本音声�
   ["j05", "おばあさんは がっこうに いった ようです。", "おばあさんは学校に行ったようです。", "〜ようです · long vowel / っ"],
   ["j06", "せんせいは きょう こない らしいです。", "先生は今日来ないらしいです。", "〜らしいです · ん / ょ"]
 ];
+/* 8. STEP 6：複合語（連濁・アクセント） */
+const COMPOUNDS = [
+  J("hondana", "ほんだな", "本棚", "compound · rendaku (たな → だな)"), J("amagasa", "あまがさ", "雨傘", "compound · rendaku + あめ → あま"),
+  J("hanabi", "はなび", "花火", "compound · rendaku (ひ → び)"), J("yukidaruma", "ゆきだるま", "雪だるま", "compound · accent"),
+  J("natsuyasumi", "なつやすみ", "夏休み", "compound · accent"), J("asagohan", "あさごはん", "朝ご飯", "compound · accent"),
+  J("denwabangou", "でんわばんごう", "電話番号", "compound · rendaku (はんごう → ばんごう) + long vowel"),
+  J("toukyoueki", "とうきょうえき", "東京駅", "compound · long vowels + ょ")
+];
+/* 9. STEP 6：外来語。同じ語を「英語のつづり（R）」と「カタカナ（A）」の2つの条件で録音する。英語のつづりを先に出す */
+const LOANS = [   // [ID, カタカナ, 英語のつづり, ねらい]
+  ["poppukoon", "ポップコーン", "popcorn", "loanword · っ + long vowel"], ["koohii", "コーヒー", "coffee", "loanword · long vowels"],
+  ["aisukuriimu", "アイスクリーム", "ice cream", "loanword · vowel insertion + long vowel"], ["konpyuutaa", "コンピューター", "computer", "loanword · ん + ュー + long vowel"],
+  ["terebi", "テレビ", "television", "loanword · shortened word"], ["sumaatofon", "スマートフォン", "smartphone", "loanword · long vowel + vowel insertion"],
+  ["hanbaagaa", "ハンバーガー", "hamburger", "loanword · ん + long vowels"], ["resutoran", "レストラン", "restaurant", "loanword · vowel insertion"],
+  ["banana", "バナナ", "banana", "loanword · accent"], ["keeki", "ケーキ", "cake", "loanword · long vowel"],
+  ["beddo", "ベッド", "bed", "loanword · っ (geminate)"], ["kappu", "カップ", "cup", "loanword · っ (geminate)"]
+];
+const LOAN_EN   = LOANS.map(([id, kana, en, target]) => J(id, en, kana, target + " · from English spelling", { display: en }));
+const LOAN_KANA = LOANS.map(([id, kana, en, target]) => J(id, kana, kana, target + " · katakana"));
+/* 10. STEP 6：絵（命名と描写）。絵はこのサイトのために描いたもの。外来語の絵も入れる */
+const PIC_JA = [   // [絵, 答えの例（見本音声）]
+  ["cat", "ねこ"], ["hat", "ぼうし"], ["ship", "ふね"], ["fish", "さかな"], ["bird", "とり"], ["key", "かぎ"],
+  ["clock", "とけい"], ["book", "ほん"], ["moon", "つき"], ["bus", "バス"], ["cake", "ケーキ"], ["banana", "バナナ"],
+  ["television", "テレビ"], ["spoon", "スプーン"], ["ball", "ボール"], ["cup", "カップ"]
+];
+const PIC_NAME_JA  = PIC_JA.map(([pic, ans]) => ({ id: `pic-${pic}`, pic, word: ans, say: ans, target: "picture naming · 絵の命名", lang: "ja-JP", noAssess: true }));
+const PIC_SCENE_JA = ["kitchen", "park", "street"].map(n => ({ id: `scene-${n}`, scene: n, word: "picture: " + n, say: "", target: "picture description · 絵の描写", lang: "ja-JP", noAssess: true }));
 const STEP1_WORDS = [...VOWELS, ...CONSONANTS, ...MORAE, ...ACCENT];
 const mk = (step, p, list) => list.map(e => ({ step, p, vid: "", ...e }));
 const STEP_LISTS = {
@@ -380,7 +413,8 @@ const STEP_LISTS = {
   4: [...mk(4, "L", [...PRIME_WORDS, ...MORAE.filter(m => !PRIME_WORDS.some(p => p.id === m.id))]),  // 音声のみ（STEP 3 のあと）
       ...mk(4, "L", PAIR_LISTEN.map(t => ({ ...t, media: t.id, id: t.id + "-h" }))), ...mk(4, "L", ACCENT_LISTEN.map(t => ({ ...t, media: t.id, id: t.id + "-h" })))],
   5: [...mk(5, "A", MODALS), ...mk(5, "B", MODALS),
-      ...SENTENCES.map(([id, word, say, target]) => ({ step: 5, p: "S", id, word, say, target, lang: "ja-JP", vid: "" }))]
+      ...SENTENCES.map(([id, word, say, target]) => ({ step: 5, p: "S", id, word, say, target, lang: "ja-JP", vid: "" }))],
+  6: [...mk(6, "R", LOAN_EN), ...mk(6, "G", PIC_NAME_JA), ...mk(6, "A", COMPOUNDS), ...mk(6, "A", LOAN_KANA), ...mk(6, "G", PIC_SCENE_JA)]   // 外来語（英語のつづり → カタカナ）・絵・複合語・絵の描写
 };
 const TRIALS = STEP_LISTS[1];
 /* STEP 3 知覚実験：長短・促音・アクセント（2択） */
@@ -398,7 +432,7 @@ const PERC_PAIRS = {
   accent: [["ame-hl","ame-lh"],["hashi-hl","hashi-lh"],["kaki-hl","kaki-lh"]]                            // アクセント
 };
 /* ネイティブ見本：各語を1回ずつ（?s=JN で開く） */
-const NATIVE_TRIALS = [...STEP1_WORDS, ...PRIME_WORDS, ...PAIR_LISTEN, ...MODALS,
+const NATIVE_TRIALS = [...STEP1_WORDS, ...PRIME_WORDS, ...PAIR_LISTEN, ...MODALS, ...COMPOUNDS, ...LOAN_KANA,
   ...Object.entries(PERC_ITEMS).map(([id, [word, say]]) => J(id, word, say, "listening test")),
   ...SENTENCES.map(([id, word, say, target]) => J(id, word, say, target))]
   .filter((e, i, a) => a.findIndex(x => x.id === e.id) === i)
@@ -415,8 +449,24 @@ const countDone = (sp, list) => { const d = doneSet(sp); return list.filter(t =>
 
 /* ===== 状態 ===== */
 const params = new URLSearchParams(location.search);
-const TOKEN = params.get("t") || "";
-const DEMO = !CONFIG.API_URL;
+/* 合言葉（t）と番号（s）：一度リンクから開けば端末に覚えさせ、次からはアドレスだけで開ける。
+   ?demo=1 は先生の確認用（保管庫に送らず、端末にも覚えさせない） */
+const PREVIEW = params.get("demo") === "1";
+const kv = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } },
+             set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
+if (params.get("t") && !PREVIEW) kv.set("vxja_token", params.get("t"));
+if (params.get("s") && !PREVIEW) kv.set("vxja_speaker", params.get("s"));
+if (!params.get("s") && kv.get("vxja_speaker")) params.set("s", kv.get("vxja_speaker"));
+const TOKEN = params.get("t") || kv.get("vxja_token") || "";
+const DEMO = !CONFIG.API_URL || PREVIEW;
+/* 一人の画面：リンクの番号（J1〜J99）の人だけを表示する。一覧にない番号でも J の後の数字から作る */
+function mySpeaker(){
+  const c = params.get("s") || "";
+  const found = SPEAKERS.find(x => x.code === c);
+  if (found) return found;
+  const m = c.match(/^J([0-9]{1,2})$/);
+  return m && +m[1] > 0 ? { code: c, exp: 10 + +m[1], label: `Learner ${m[1]} · 学習者${m[1]}` } : null;
+}
 let speaker = null, idx = 0, wav = null, recording = false;
 let ctx, stream, source, proc, chunks = [];
 const local = [];
@@ -549,9 +599,12 @@ function renderStart(){
   $("speakers").textContent = ""; $("nativeBox").textContent = "";
   $("speakers").hidden = onlyNative;
   $("nativeSection").hidden = !onlyNative;   /* ネイティブ欄は通常は表示しない（?s=N1 のときだけ） */
-  for (const sp of (onlyNative ? [NATIVE] : SPEAKERS)) {
+  const me = mySpeaker();
+  $("startTitle").textContent = onlyNative ? "Model voice · 見本の録音" : "Your recording page · あなたの録音ページ";
+  $("noLink").hidden = onlyNative || !!me;
+  for (const sp of (onlyNative ? [NATIVE] : me ? [me] : [])) {
     const box = sp.native ? $("nativeBox") : $("speakers");
-    const n = sp.native ? countDone(sp, NATIVE_TRIALS) : [1,2,4,5].reduce((a, k) => a + countDone(sp, STEP_LISTS[k]), 0);
+    const n = sp.native ? countDone(sp, NATIVE_TRIALS) : [1,2,4,5,6].reduce((a, k) => a + countDone(sp, STEP_LISTS[k]), 0);
     const wrap = document.createElement("div");
     wrap.style.cssText = "display:flex;flex-direction:column;gap:8px";
     const sb = document.createElement("button");
@@ -564,7 +617,7 @@ function renderStart(){
     b.children[1].textContent = sp.label;
     const total = listFor(sp, 1).length;
     b.children[2].textContent = sp.native ? `${n} / ${total} recorded · model voice` : `Exp. no. ${sp.exp} · tap a STEP below`;
-    const all = sp.native ? total : [1,2,4,5].reduce((a, k) => a + STEP_LISTS[k].length, 0);
+    const all = sp.native ? total : [1,2,4,5,6].reduce((a, k) => a + STEP_LISTS[k].length, 0);
     b.querySelector("i").style.width = (100 * n / all) + "%";
     b.onclick = () => { step = 1; startSession(sp); };
     sb.onclick = () => { step = 1; speaker = sp; renderScores(); };
@@ -585,6 +638,7 @@ function renderStart(){
           const x = stepBtn(percDone ? "STEP 4 · Listen only" : "STEP 4 · Listen only — after STEP 3", countDone(sp, STEP_LISTS[4]), STEP_LISTS[4].length, () => { step = 4; startSession(sp); });
           x.disabled = !percDone; return x; })(),
         stepBtn("STEP 5 · Phrases & sentences", countDone(sp, STEP_LISTS[5]), STEP_LISTS[5].length, () => { step = 5; startSession(sp); }),
+        stepBtn("STEP 6 · Loanwords, compounds & pictures · 外来語・複合語・絵", countDone(sp, STEP_LISTS[6]), STEP_LISTS[6].length, () => { step = 6; startSession(sp); }),
         (() => { const x = document.createElement("button"); x.type = "button";
           x.className = "small" + (sv ? "" : " primary"); x.textContent = sv ? "Survey · アンケート ✓" : "Survey · アンケート（STEP 5 のあと）";
           x.onclick = () => showSurvey(sp); return x; })(),
@@ -646,6 +700,125 @@ $("scoresHome").onclick = renderStart;
 $("scoresGo").onclick = () => startSession(speaker);
 $("toScores").onclick = () => { if (!recording) renderScores(); };
 
+/* ===== 絵（このサイトのために描いた模式的な絵。文字は入れない） ===== */
+const P = (x, y, c = "#3B6EA5", s = 1, o = {}) => {   // 人：頭・胴・腕・脚。o.arm = "up" | "point" | "hold"、o.sit = true
+  const h = `<circle cx="${x}" cy="${y}" r="${9 * s}" fill="#E8B89A" stroke="#7A5240" stroke-width="1.2"/>`;
+  const body = `<path d="M${x - 9 * s} ${y + 12 * s} Q${x} ${y + 8 * s} ${x + 9 * s} ${y + 12 * s} L${x + 11 * s} ${y + 40 * s} L${x - 11 * s} ${y + 40 * s} Z" fill="${c}"/>`;
+  const armL = o.arm === "up" ? `M${x - 8 * s} ${y + 15 * s} L${x - 16 * s} ${y - 6 * s}` : `M${x - 8 * s} ${y + 15 * s} L${x - 18 * s} ${y + 34 * s}`;
+  const armR = o.arm === "point" ? `M${x + 8 * s} ${y + 15 * s} L${x + 30 * s} ${y + 6 * s}` : o.arm === "hold" ? `M${x + 8 * s} ${y + 15 * s} L${x + 22 * s} ${y + 26 * s}` : o.arm === "up" ? `M${x + 8 * s} ${y + 15 * s} L${x + 16 * s} ${y - 6 * s}` : `M${x + 8 * s} ${y + 15 * s} L${x + 18 * s} ${y + 34 * s}`;
+  const legs = o.sit ? `M${x - 6 * s} ${y + 40 * s} L${x + 12 * s} ${y + 42 * s} L${x + 12 * s} ${y + 60 * s} M${x + 4 * s} ${y + 40 * s} L${x + 20 * s} ${y + 42 * s} L${x + 20 * s} ${y + 60 * s}`
+    : `M${x - 6 * s} ${y + 40 * s} L${x - 8 * s} ${y + 66 * s} M${x + 6 * s} ${y + 40 * s} L${x + 8 * s} ${y + 66 * s}`;
+  return `<g stroke="#3A3A3A" stroke-width="${3 * s}" stroke-linecap="round" fill="none"><path d="${armL} ${armR} ${legs}"/></g>${body}${h}`;
+};
+const ICONS = {
+  sheep: `<g fill="#fff" stroke="#9A9A9A" stroke-width="2.5"><circle cx="78" cy="78" r="20"/><circle cx="100" cy="70" r="22"/><circle cx="124" cy="72" r="21"/><circle cx="142" cy="88" r="18"/><circle cx="122" cy="100" r="20"/><circle cx="96" cy="102" r="21"/><circle cx="74" cy="96" r="16"/></g><ellipse cx="54" cy="80" rx="15" ry="19" fill="#2B2B2B"/><ellipse cx="40" cy="70" rx="10" ry="5" fill="#2B2B2B" transform="rotate(-25 40 70)"/><ellipse cx="66" cy="66" rx="10" ry="5" fill="#2B2B2B" transform="rotate(25 66 66)"/><circle cx="49" cy="78" r="3" fill="#fff"/><g stroke="#2B2B2B" stroke-width="7" stroke-linecap="round"><path d="M84 116 V142 M102 120 V146 M124 118 V144 M140 104 V138"/></g><path d="M158 84 q10 -4 8 8" stroke="#9A9A9A" stroke-width="3" fill="none"/><path d="M10 148 H190" stroke="#8CCB7E" stroke-width="6"/>`,
+  ship: `<path d="M30 100 H170 L150 130 H50 Z" fill="#B23A3A"/><rect x="70" y="72" width="60" height="28" fill="#F2F2F2" stroke="#666"/><rect x="104" y="48" width="14" height="26" fill="#333"/><g fill="#BBB"><circle cx="114" cy="38" r="7"/><circle cx="124" cy="28" r="9"/></g><path d="M10 138 q15 -8 30 0 t30 0 t30 0 t30 0 t30 0 t30 0" stroke="#3B6EA5" stroke-width="4" fill="none"/><g fill="#9CC3E6"><circle cx="82" cy="86" r="5"/><circle cx="100" cy="86" r="5"/></g>`,
+  cat: `<path d="M70 140 Q60 90 95 80 Q130 90 120 140 Z" fill="#E59A3A"/><circle cx="95" cy="62" r="24" fill="#E59A3A"/><path d="M75 48 L78 26 L92 42 Z M115 48 L112 26 L98 42 Z" fill="#E59A3A"/><path d="M120 130 Q160 120 150 85" stroke="#E59A3A" stroke-width="9" fill="none" stroke-linecap="round"/><g fill="#333"><circle cx="86" cy="60" r="3"/><circle cx="104" cy="60" r="3"/></g><path d="M95 68 l-4 4 h8 z" fill="#C55"/><g stroke="#333" stroke-width="1.5"><path d="M70 70h14M70 76h14M106 70h14M106 76h14"/></g>`,
+  cart: `<path d="M40 50 H160 L145 105 H58 Z" fill="none" stroke="#555" stroke-width="5"/><g stroke="#555" stroke-width="2.5"><path d="M70 50 L75 105 M100 50 V105 M130 50 L125 105 M47 72 H155 M53 90 H150"/></g><path d="M20 35 H40 L58 105 L60 118 H150" stroke="#555" stroke-width="5" fill="none"/><g fill="#333"><circle cx="72" cy="130" r="9"/><circle cx="138" cy="130" r="9"/></g>`,
+  cup: `<ellipse cx="100" cy="132" rx="60" ry="10" fill="#DDD" stroke="#999"/><path d="M60 70 H140 L132 125 H68 Z" fill="#fff" stroke="#3B6EA5" stroke-width="4"/><path d="M140 82 q24 0 20 20 q-4 16 -26 14" stroke="#3B6EA5" stroke-width="4" fill="none"/><path d="M85 58 q-8 -12 0 -24 M100 58 q-8 -12 0 -24 M115 58 q-8 -12 0 -24" stroke="#AAA" stroke-width="3" fill="none"/>`,
+  hat: `<ellipse cx="100" cy="112" rx="80" ry="18" fill="#6B4A2A"/><path d="M60 110 Q60 50 100 48 Q140 50 140 110 Z" fill="#8A6236"/><rect x="60" y="92" width="80" height="12" fill="#B23A3A"/>`,
+  heart: `<path d="M100 140 C40 100 30 60 60 45 C80 35 95 48 100 60 C105 48 120 35 140 45 C170 60 160 100 100 140 Z" fill="#D9363E"/>`,
+  car: `<path d="M20 110 V90 Q22 78 40 76 L65 52 Q72 46 85 46 H125 Q138 46 146 54 L168 76 Q182 78 182 92 V110 Z" fill="#2F7D4F"/><path d="M72 76 L88 56 H112 V76 Z M120 76 V56 H130 Q138 56 142 62 L154 76 Z" fill="#CFE6F7"/><g fill="#333"><circle cx="58" cy="112" r="16"/><circle cx="146" cy="112" r="16"/></g><g fill="#999"><circle cx="58" cy="112" r="6"/><circle cx="146" cy="112" r="6"/></g>`,
+  star: `<path d="M100 20 L119 64 L167 68 L131 99 L142 146 L100 121 L58 146 L69 99 L33 68 L81 64 Z" fill="#F2C230" stroke="#C89A10" stroke-width="3"/>`,
+  spoon: `<ellipse cx="100" cy="48" rx="22" ry="30" fill="#C9CED6" stroke="#8A8F99" stroke-width="3"/><path d="M96 76 L92 145 Q100 152 108 145 L104 76 Z" fill="#C9CED6" stroke="#8A8F99" stroke-width="3"/>`,
+  plate: `<ellipse cx="100" cy="82" rx="78" ry="50" fill="#fff" stroke="#999" stroke-width="3"/><ellipse cx="100" cy="82" rx="52" ry="32" fill="none" stroke="#CCC" stroke-width="3"/>`,
+  television: `<rect x="30" y="38" width="140" height="92" rx="10" fill="#444"/><rect x="42" y="48" width="116" height="72" rx="6" fill="#7FB2E0"/><path d="M80 38 L60 12 M120 38 L140 12" stroke="#444" stroke-width="4"/><path d="M80 130 L72 148 M120 130 L128 148" stroke="#444" stroke-width="5"/>`,
+  van: `<path d="M15 112 V50 Q15 40 25 40 H120 V112 Z" fill="#E8E8E8" stroke="#666" stroke-width="3"/><path d="M120 60 H150 Q160 60 168 76 L182 90 V112 H120 Z" fill="#D9D9D9" stroke="#666" stroke-width="3"/><path d="M128 66 H150 L164 86 H128 Z" fill="#CFE6F7"/><g fill="#333"><circle cx="50" cy="114" r="14"/><circle cx="150" cy="114" r="14"/></g>`,
+  whale: `<path d="M20 95 Q40 50 110 55 Q160 58 170 85 Q172 110 120 115 Q60 120 20 95 Z" fill="#3B6EA5"/><path d="M165 82 L190 60 L185 95 Z" fill="#3B6EA5"/><path d="M60 50 q-4 -22 -14 -30 M60 50 q4 -22 14 -30 M60 50 v-30" stroke="#7FB2E0" stroke-width="3" fill="none"/><circle cx="50" cy="88" r="4" fill="#fff"/><path d="M30 100 Q60 112 100 108" stroke="#CFE6F7" stroke-width="3" fill="none"/>`,
+  vest: `<path d="M65 25 L85 30 Q100 60 115 30 L135 25 L150 60 L145 140 H55 L50 60 Z" fill="#7A4FA0"/><path d="M100 60 V140" stroke="#5A3780" stroke-width="3"/><g fill="#F2C230"><circle cx="106" cy="80" r="3"/><circle cx="106" cy="100" r="3"/><circle cx="106" cy="120" r="3"/></g>`,
+  tree: `<rect x="90" y="95" width="20" height="50" fill="#7A5240"/><circle cx="100" cy="65" r="40" fill="#3E8E4E"/><circle cx="70" cy="80" r="25" fill="#3E8E4E"/><circle cx="130" cy="80" r="25" fill="#3E8E4E"/>`,
+  thumb: `<path d="M70 75 H100 L95 45 Q95 25 110 28 Q118 32 118 50 L120 75 H140 Q150 78 148 90 Q150 100 142 104 Q150 110 142 118 Q148 128 138 132 H75 Z" fill="#E8B89A" stroke="#7A5240" stroke-width="3"/><rect x="45" y="72" width="28" height="64" fill="#3B6EA5"/>`,
+  sneaker: `<path d="M25 115 V85 Q25 72 40 72 L80 74 Q95 92 125 96 L165 102 Q182 106 180 122 V128 H25 Z" fill="#D9363E"/><rect x="25" y="122" width="155" height="10" fill="#fff" stroke="#999"/><g stroke="#fff" stroke-width="3"><path d="M70 82 l12 6 M80 78 l12 6 M90 74 l12 6"/></g>`,
+  fish: `<path d="M30 80 Q80 30 140 80 Q80 130 30 80 Z" fill="#F08A3A"/><path d="M140 80 L180 50 L172 80 L180 110 Z" fill="#F08A3A"/><circle cx="60" cy="74" r="5" fill="#333"/><path d="M90 60 Q100 80 90 100" stroke="#C86A20" stroke-width="3" fill="none"/>`,
+  bird: `<ellipse cx="100" cy="90" rx="45" ry="32" fill="#4A90C2"/><circle cx="140" cy="62" r="20" fill="#4A90C2"/><path d="M158 60 L178 66 L158 70 Z" fill="#F2C230"/><circle cx="145" cy="58" r="3" fill="#333"/><path d="M70 82 Q100 60 115 90 Q90 100 70 82 Z" fill="#2F6F9F"/><path d="M58 92 L28 82 L40 100 Z" fill="#2F6F9F"/><path d="M95 120 v18 M110 120 v18" stroke="#C89A10" stroke-width="3"/>`,
+  boat: `<path d="M30 110 H170 L150 135 H50 Z" fill="#7A5240"/><path d="M100 20 V110" stroke="#555" stroke-width="4"/><path d="M104 25 L160 100 H104 Z" fill="#fff" stroke="#999" stroke-width="2"/><path d="M96 40 L50 100 H96 Z" fill="#F2C230"/><path d="M10 142 q15 -8 30 0 t30 0 t30 0 t30 0 t30 0 t30 0" stroke="#3B6EA5" stroke-width="4" fill="none"/>`,
+  key: `<circle cx="60" cy="80" r="30" fill="none" stroke="#C89A10" stroke-width="12"/><path d="M88 80 H175 M150 80 V100 M168 80 V96" stroke="#C89A10" stroke-width="12" stroke-linecap="square"/>`,
+  pen: `<path d="M40 130 L150 30 L170 50 L60 150 Z" fill="#3B6EA5"/><path d="M40 130 L60 150 L30 160 Z" fill="#333"/><rect x="138" y="28" width="30" height="12" transform="rotate(45 153 34)" fill="#C9CED6"/>`,
+  pan: `<ellipse cx="85" cy="85" rx="65" ry="38" fill="#444"/><ellipse cx="85" cy="80" rx="55" ry="28" fill="#666"/><path d="M148 80 L195 70 L197 82 L150 92 Z" fill="#7A5240"/>`,
+  jar: `<rect x="62" y="25" width="76" height="16" rx="3" fill="#B23A3A"/><path d="M58 45 H142 Q150 50 150 62 V135 Q150 145 140 145 H60 Q50 145 50 135 V62 Q50 50 58 45 Z" fill="#E7F1FB" stroke="#7FA6C9" stroke-width="3"/><rect x="60" y="85" width="80" height="58" rx="6" fill="#F2A33A"/>`,
+  bag: `<path d="M70 60 Q70 25 100 25 Q130 25 130 60" stroke="#6B4A2A" stroke-width="7" fill="none"/><path d="M40 60 H160 L150 145 H50 Z" fill="#B5763A"/><rect x="88" y="80" width="24" height="14" rx="3" fill="#F2C230"/>`,
+  bus: `<rect x="15" y="40" width="170" height="80" rx="12" fill="#F2C230" stroke="#B88A10" stroke-width="3"/><g fill="#CFE6F7"><rect x="28" y="52" width="28" height="26"/><rect x="62" y="52" width="28" height="26"/><rect x="96" y="52" width="28" height="26"/><rect x="138" y="52" width="36" height="40"/></g><g fill="#333"><circle cx="50" cy="122" r="14"/><circle cx="150" cy="122" r="14"/></g>`,
+  bee: `<ellipse cx="100" cy="90" rx="48" ry="32" fill="#F2C230"/><g fill="#333"><rect x="78" y="58" width="12" height="64"/><rect x="104" y="58" width="12" height="64"/><circle cx="150" cy="88" r="16"/></g><ellipse cx="85" cy="50" rx="22" ry="16" fill="#E7F1FB" stroke="#9AB" stroke-width="2"/><ellipse cx="112" cy="48" rx="22" ry="16" fill="#E7F1FB" stroke="#9AB" stroke-width="2"/><path d="M50 90 L32 90" stroke="#333" stroke-width="4"/>`,
+  ball: `<circle cx="100" cy="82" r="58" fill="#D9363E"/><path d="M42 82 Q100 40 158 82 M42 82 Q100 124 158 82" stroke="#fff" stroke-width="6" fill="none"/>`,
+  clock: `<circle cx="100" cy="82" r="62" fill="#fff" stroke="#444" stroke-width="6"/><path d="M100 82 V44 M100 82 L128 98" stroke="#333" stroke-width="6" stroke-linecap="round"/><g fill="#444"><circle cx="100" cy="28" r="4"/><circle cx="154" cy="82" r="4"/><circle cx="100" cy="136" r="4"/><circle cx="46" cy="82" r="4"/></g>`,
+  snake: `<path d="M30 130 Q60 100 90 120 T150 110 Q175 100 160 70 Q145 45 120 60" stroke="#3E8E4E" stroke-width="18" fill="none" stroke-linecap="round"/><circle cx="118" cy="58" r="14" fill="#3E8E4E"/><circle cx="114" cy="54" r="3" fill="#333"/><path d="M104 62 L92 66 M92 66 l-6 -4 M92 66 l-6 4" stroke="#D9363E" stroke-width="2"/>`,
+  flag: `<path d="M50 20 V150" stroke="#555" stroke-width="6"/><path d="M53 25 Q100 10 150 30 T190 35 V90 Q150 75 120 85 T53 80 Z" fill="#3B6EA5"/><circle cx="110" cy="55" r="12" fill="#fff"/>`,
+  spider: `<g stroke="#333" stroke-width="4" fill="none"><path d="M90 80 L50 50 L35 70 M90 85 L45 85 L30 105 M90 90 L50 115 L40 140 M110 80 L150 50 L165 70 M110 85 L155 85 L170 105 M110 90 L150 115 L160 140"/></g><ellipse cx="100" cy="88" rx="22" ry="26" fill="#333"/><circle cx="100" cy="58" r="14" fill="#333"/><g fill="#fff"><circle cx="95" cy="55" r="3"/><circle cx="105" cy="55" r="3"/></g><path d="M100 10 V44" stroke="#999" stroke-width="2"/>`,
+  smile: `<circle cx="100" cy="82" r="62" fill="#F2C230" stroke="#C89A10" stroke-width="4"/><g fill="#333"><circle cx="78" cy="66" r="7"/><circle cx="122" cy="66" r="7"/></g><path d="M68 96 Q100 130 132 96" stroke="#333" stroke-width="6" fill="none" stroke-linecap="round"/>`,
+  violin: `<path d="M100 40 Q70 40 72 70 Q74 82 66 92 Q56 112 70 132 Q85 150 100 150 Q115 150 130 132 Q144 112 134 92 Q126 82 128 70 Q130 40 100 40 Z" fill="#B5763A" stroke="#6B4A2A" stroke-width="3"/><rect x="95" y="5" width="10" height="45" fill="#333"/><path d="M98 50 V140 M102 50 V140" stroke="#eee" stroke-width="1"/><path d="M84 95 q6 8 0 16 M116 95 q-6 8 0 16" stroke="#333" stroke-width="2" fill="none"/><path d="M150 20 L60 150" stroke="#8A6236" stroke-width="3"/>`,
+  window: `<rect x="40" y="20" width="120" height="120" fill="#CFE6F7" stroke="#7A5240" stroke-width="8"/><path d="M100 20 V140 M40 80 H160" stroke="#7A5240" stroke-width="6"/><rect x="30" y="140" width="140" height="10" fill="#7A5240"/>`,
+  tooth: `<path d="M60 40 Q60 25 80 25 Q100 32 120 25 Q140 25 140 40 Q142 80 130 100 Q125 140 115 140 Q108 140 105 110 Q100 96 95 110 Q92 140 85 140 Q75 140 70 100 Q58 80 60 40 Z" fill="#fff" stroke="#9AA3B2" stroke-width="4"/>`,
+  shirt: `<path d="M70 25 L50 32 L20 60 L40 82 L55 70 V145 H145 V70 L160 82 L180 60 L150 32 L130 25 Q100 45 70 25 Z" fill="#4A90C2"/><g fill="#fff"><circle cx="100" cy="70" r="3"/><circle cx="100" cy="92" r="3"/><circle cx="100" cy="114" r="3"/></g>`,
+  book: `<path d="M20 40 Q60 30 100 45 Q140 30 180 40 V140 Q140 130 100 145 Q60 130 20 140 Z" fill="#fff" stroke="#3B6EA5" stroke-width="4"/><path d="M100 45 V145" stroke="#3B6EA5" stroke-width="3"/><g stroke="#AAB" stroke-width="2"><path d="M35 60 H85 M35 75 H85 M35 90 H85 M115 60 H165 M115 75 H165 M115 90 H165"/></g>`,
+  moon: `<path d="M120 20 A62 62 0 1 0 150 130 A50 50 0 1 1 120 20 Z" fill="#F2D35A"/>`,
+  cake: `<rect x="40" y="80" width="120" height="60" rx="6" fill="#F7C9D6"/><path d="M40 92 Q55 104 70 92 T100 92 T130 92 T160 92" stroke="#fff" stroke-width="6" fill="none"/><g fill="#7A4FA0"><rect x="66" y="48" width="8" height="32"/><rect x="96" y="48" width="8" height="32"/><rect x="126" y="48" width="8" height="32"/></g><g fill="#F2A33A"><ellipse cx="70" cy="42" rx="5" ry="8"/><ellipse cx="100" cy="42" rx="5" ry="8"/><ellipse cx="130" cy="42" rx="5" ry="8"/></g>`,
+  sock: `<path d="M80 20 H125 V95 L150 115 Q165 130 150 145 Q138 155 120 145 L82 115 Q75 108 78 95 Z" fill="#3E8E4E"/><rect x="80" y="20" width="45" height="16" fill="#fff"/><path d="M82 70 H125" stroke="#fff" stroke-width="6"/>`,
+  pig: `<ellipse cx="100" cy="90" rx="62" ry="42" fill="#F2A7B6"/><ellipse cx="150" cy="86" rx="16" ry="12" fill="#E58AA0"/><g fill="#B2556A"><circle cx="146" cy="86" r="3"/><circle cx="155" cy="86" r="3"/></g><circle cx="128" cy="70" r="4" fill="#333"/><path d="M118 52 L126 34 L136 54 Z" fill="#E58AA0"/><g stroke="#E58AA0" stroke-width="9" stroke-linecap="round"><path d="M70 124 v18 M90 128 v16 M115 128 v16 M135 124 v18"/></g><path d="M38 84 q-14 -6 -8 -18 q8 -6 10 4" stroke="#E58AA0" stroke-width="4" fill="none"/>`,
+  police: `<path d="M60 150 Q60 100 100 96 Q140 100 140 150 Z" fill="#23395B"/><circle cx="100" cy="72" r="24" fill="#E8B89A" stroke="#7A5240" stroke-width="2"/><path d="M70 56 Q100 30 130 56 L126 62 H74 Z" fill="#23395B"/><rect x="72" y="58" width="56" height="7" fill="#111"/><path d="M93 42 l7 -5 l7 5 l-7 5 z" fill="#F2C230"/><path d="M92 112 l8 -6 l8 6 l-2 10 h-12 z" fill="#F2C230"/><g fill="#333"><circle cx="92" cy="72" r="2.5"/><circle cx="108" cy="72" r="2.5"/></g>`,
+  banana: `<path d="M40 60 Q60 135 160 120 Q172 116 168 108 Q90 118 62 50 Z" fill="#F2D35A" stroke="#C89A10" stroke-width="3"/><path d="M58 50 L52 36 L64 34 L66 48" fill="#7A5240"/><path d="M166 110 l8 2" stroke="#5A3B22" stroke-width="5"/>`,
+  refrigerator: `<rect x="60" y="10" width="80" height="145" rx="8" fill="#EEF2F6" stroke="#8A8F99" stroke-width="4"/><path d="M60 62 H140" stroke="#8A8F99" stroke-width="4"/><path d="M128 28 V50 M128 76 V110" stroke="#8A8F99" stroke-width="6" stroke-linecap="round"/>`,
+  toilet: `<rect x="50" y="20" width="60" height="50" rx="6" fill="#fff" stroke="#9AA3B2" stroke-width="4"/><path d="M40 72 H160 Q160 110 120 118 L116 145 H80 L76 118 Q40 110 40 72 Z" fill="#fff" stroke="#9AA3B2" stroke-width="4"/><ellipse cx="100" cy="76" rx="52" ry="8" fill="#E6EBF0" stroke="#9AA3B2" stroke-width="2"/><rect x="96" y="30" width="18" height="6" rx="3" fill="#9AA3B2"/>`,
+  suitcase: `<path d="M78 40 V28 Q78 20 86 20 H114 Q122 20 122 28 V40" stroke="#555" stroke-width="7" fill="none"/><rect x="35" y="40" width="130" height="100" rx="12" fill="#B23A3A"/><path d="M70 40 V140 M130 40 V140" stroke="#8A2A2A" stroke-width="6"/><g fill="#333"><circle cx="55" cy="146" r="7"/><circle cx="145" cy="146" r="7"/></g>`,
+  fan: `<circle cx="100" cy="62" r="46" fill="#E7F1FB" stroke="#3B6EA5" stroke-width="4"/><g fill="#7FB2E0"><ellipse cx="100" cy="40" rx="12" ry="22"/><ellipse cx="80" cy="74" rx="12" ry="22" transform="rotate(120 80 74)"/><ellipse cx="120" cy="74" rx="12" ry="22" transform="rotate(240 120 74)"/></g><circle cx="100" cy="62" r="7" fill="#3B6EA5"/><path d="M100 108 V140" stroke="#3B6EA5" stroke-width="7"/><ellipse cx="100" cy="146" rx="36" ry="8" fill="#3B6EA5"/>`,
+  ring: `<ellipse cx="100" cy="100" rx="46" ry="40" fill="none" stroke="#D4A82C" stroke-width="12"/><path d="M84 52 L100 30 L116 52 L100 62 Z" fill="#9FD4F2" stroke="#5A9CC8" stroke-width="3"/>`,
+  lamp: `<path d="M65 30 H135 L155 85 H45 Z" fill="#F2D35A" stroke="#C89A10" stroke-width="3"/><path d="M100 85 V135" stroke="#555" stroke-width="7"/><ellipse cx="100" cy="142" rx="38" ry="9" fill="#555"/><path d="M75 92 l-10 14 M100 95 v16 M125 92 l10 14" stroke="#F2C230" stroke-width="3"/>`,
+  nose: `<path d="M70 20 Q60 40 80 80 Q60 110 70 125 Q90 140 100 128 Q110 140 130 125 Q140 110 120 80 Q140 40 130 20" fill="none" stroke="#E8B89A" stroke-width="0"/><path d="M100 20 Q96 70 72 112 Q70 128 86 128 Q92 120 100 124 Q108 120 114 128 Q130 128 128 112 Q104 70 100 20 Z" fill="#E8B89A" stroke="#7A5240" stroke-width="3"/><g fill="#7A5240"><ellipse cx="88" cy="118" rx="6" ry="4"/><ellipse cx="112" cy="118" rx="6" ry="4"/></g>`,
+  dentist: `<rect x="20" y="110" width="160" height="40" rx="8" fill="#9FD4F2"/>${P(70, 46, "#fff", 1.4, { arm: "point" })}<circle cx="70" cy="58" r="9" fill="#9FD4F2"/><path d="M58 70 H82" stroke="#9FD4F2" stroke-width="6"/><g transform="translate(118 40) scale(.32)"><path d="M60 40 Q60 25 80 25 Q100 32 120 25 Q140 25 140 40 Q142 80 130 100 Q125 140 115 140 Q108 140 105 110 Q100 96 95 110 Q92 140 85 140 Q75 140 70 100 Q58 80 60 40 Z" fill="#fff" stroke="#9AA3B2" stroke-width="4"/></g>`,
+  restaurant: `<rect x="20" y="20" width="160" height="125" fill="#FFF3E0" stroke="#B5763A" stroke-width="4"/><path d="M14 20 H186 L176 44 H24 Z" fill="#D9363E"/><path d="M14 20 h20 v24 M54 20 v24 M94 20 v24 M134 20 v24 M174 20 v24" stroke="#fff" stroke-width="6"/><ellipse cx="100" cy="112" rx="48" ry="10" fill="#fff" stroke="#999" stroke-width="2"/><path d="M60 112 V140 M140 112 V140" stroke="#8A6236" stroke-width="5"/><ellipse cx="100" cy="106" rx="16" ry="5" fill="#fff" stroke="#999"/><path d="M76 98 V112 M72 98 V104 M80 98 V104 M124 98 V112" stroke="#777" stroke-width="2"/><path d="M110 64 q0 -14 10 -14 q10 0 10 14 Z M108 64 h24" fill="#fff" stroke="#999" stroke-width="2"/>`,
+  australia: `<rect x="5" y="5" width="190" height="150" rx="10" fill="#CFE6F7"/><path d="M40 70 Q45 52 62 50 L80 40 Q92 30 100 42 L108 38 Q112 22 120 28 L124 46 Q132 52 140 44 Q150 56 156 70 Q168 84 164 104 Q156 124 136 128 Q122 134 112 124 Q100 118 92 124 Q78 128 70 118 Q58 120 48 112 Q36 104 38 88 Z" fill="#E59A3A" stroke="#B5763A" stroke-width="3"/><path d="M134 136 q8 2 10 10 q-8 4 -12 -2 Z" fill="#E59A3A" stroke="#B5763A" stroke-width="2"/>`,
+  mouse: `<ellipse cx="95" cy="100" rx="55" ry="34" fill="#A9A9B3"/><circle cx="150" cy="88" r="20" fill="#A9A9B3"/><circle cx="142" cy="64" r="14" fill="#C8C8D0" stroke="#A9A9B3" stroke-width="4"/><circle cx="158" cy="84" r="3" fill="#333"/><circle cx="170" cy="92" r="4" fill="#E58AA0"/><path d="M40 104 Q10 110 20 140 Q30 150 44 140" stroke="#E58AA0" stroke-width="4" fill="none"/><g stroke="#666" stroke-width="1.5"><path d="M168 94 l18 -4 M168 96 l18 4"/></g>`,
+  nurse: `${P(100, 50, "#7FB2E0", 1.5, { arm: "hold" })}<path d="M84 32 H116 L112 18 H88 Z" fill="#fff" stroke="#7FB2E0" stroke-width="2"/><path d="M94 25 h12 M100 19 v12" stroke="#3B6EA5" stroke-width="3"/><path d="M90 72 Q100 96 110 72 M110 72 v14" stroke="#333" stroke-width="2.5" fill="none"/><circle cx="110" cy="90" r="4" fill="#333"/>`,
+  hospital: `<rect x="30" y="40" width="140" height="110" fill="#F2F2F2" stroke="#8A8F99" stroke-width="3"/><rect x="75" y="15" width="50" height="30" fill="#F2F2F2" stroke="#8A8F99" stroke-width="3"/><path d="M100 20 v20 M90 30 h20" stroke="#2F7D4F" stroke-width="6"/><g fill="#9FD4F2"><rect x="45" y="58" width="22" height="18"/><rect x="89" y="58" width="22" height="18"/><rect x="133" y="58" width="22" height="18"/><rect x="45" y="90" width="22" height="18"/><rect x="133" y="90" width="22" height="18"/></g><rect x="86" y="110" width="28" height="40" fill="#7A5240"/><path d="M10 150 H190" stroke="#8A8F99" stroke-width="4"/>`,
+  apple: `<path d="M100 50 Q70 30 50 55 Q30 85 50 120 Q70 150 100 135 Q130 150 150 120 Q170 85 150 55 Q130 30 100 50 Z" fill="#D9363E"/><path d="M100 50 Q102 30 112 20" stroke="#6B4A2A" stroke-width="5" fill="none"/><path d="M106 34 Q125 22 136 34 Q120 44 106 34 Z" fill="#3E8E4E"/>`,   // 例でだけ使う
+  wave: `<path d="M10 120 Q40 60 80 70 Q60 85 75 100 Q100 70 130 60 Q170 60 190 100 V150 H10 Z" fill="#3B6EA5"/><path d="M75 100 Q90 112 110 100" stroke="#fff" stroke-width="4" fill="none"/><circle cx="150" cy="35" r="18" fill="#F2C230"/>`
+};
+const SCENES = {
+  kitchen: () => `<rect width="400" height="260" fill="#FFF8EE"/><rect y="190" width="400" height="70" fill="#E3D3BC"/><rect x="290" y="30" width="80" height="70" fill="#CFE6F7" stroke="#7A5240" stroke-width="5"/><circle cx="345" cy="55" r="12" fill="#F2C230"/><circle cx="210" cy="45" r="18" fill="#fff" stroke="#444" stroke-width="3"/><path d="M210 45 V34 M210 45 L218 50" stroke="#333" stroke-width="2"/>
+    <rect x="20" y="120" width="90" height="80" fill="#B9BEC6"/><rect x="25" y="112" width="80" height="10" fill="#555"/>${P(138, 128, "#D9363E", 1.1, { arm: "hold" })}<g transform="translate(150 146) scale(.32)">${ICONS.pan}</g>
+    <path d="M200 176 H232 V212 M204 176 V212 M204 150 V176" stroke="#5A3B22" stroke-width="5" fill="none"/>${P(212, 140, "#3E8E4E", .9, { sit: true })}
+    <rect x="240" y="160" width="120" height="10" fill="#8A6236"/><path d="M252 170 V212 M348 170 V212" stroke="#8A6236" stroke-width="6"/><g transform="translate(275 138) scale(.16)">${ICONS.cup}</g>
+    <g transform="translate(330 185) scale(.35)">${ICONS.cat}</g>`,
+  street: () => `<rect width="400" height="260" fill="#EAF4FB"/><rect y="170" width="400" height="90" fill="#9AA3B2"/><rect y="160" width="400" height="12" fill="#D9D9D9"/><path d="M0 215 H400" stroke="#fff" stroke-width="4" stroke-dasharray="22 16"/>
+    <rect x="230" y="50" width="150" height="110" fill="#F7E7C6" stroke="#B5763A" stroke-width="3"/><path d="M225 50 H385 L372 75 H238 Z" fill="#D9363E"/><rect x="250" y="95" width="45" height="65" fill="#CFE6F7"/><rect x="315" y="105" width="40" height="55" fill="#7A5240"/>
+    <g transform="translate(40 110) scale(.45)">${ICONS.tree}</g><g transform="translate(140 158) scale(.5)">${ICONS.car}</g>
+    <path d="M20 145 H95 L90 160 H25 Z" fill="#8A6236"/><g fill="#F08A3A"><circle cx="35" cy="140" r="7"/><circle cx="50" cy="138" r="7"/><circle cx="65" cy="140" r="7"/></g><g fill="#3E8E4E"><circle cx="80" cy="139" r="7"/></g><g fill="#333"><circle cx="35" cy="164" r="6"/><circle cx="80" cy="164" r="6"/></g>${P(110, 98, "#3B6EA5", .9, { arm: "hold" })}
+    ${P(205, 96, "#7A4FA0", .9)}<g transform="translate(212 125) scale(.18)">${ICONS.bag}</g><circle cx="360" cy="25" r="15" fill="#F2C230"/>`,
+  park: () => `<rect width="400" height="260" fill="#DFF0FA"/><rect y="160" width="400" height="100" fill="#8CCB7E"/><circle cx="60" cy="40" r="20" fill="#F2C230"/>
+    <g transform="translate(250 60) scale(.7)">${ICONS.tree}</g><rect x="40" y="180" width="110" height="10" fill="#8A6236"/><rect x="40" y="165" width="110" height="8" fill="#8A6236"/><path d="M50 190 V215 M140 190 V215" stroke="#8A6236" stroke-width="5"/>${P(90, 128, "#3B6EA5", .9, { sit: true, arm: "hold" })}<g transform="translate(100 150) scale(.14)">${ICONS.book}</g>
+    ${P(210, 150, "#D9363E", .8, { arm: "up" })}${P(300, 160, "#F2A33A", .7)}<g transform="translate(240 120) scale(.16)">${ICONS.ball}</g>
+    <path d="M330 30 L360 60 L330 80 L305 55 Z" fill="#D9363E"/><path d="M330 80 Q320 140 300 160" stroke="#666" stroke-width="1.5" fill="none"/><ellipse cx="350" cy="225" rx="22" ry="12" fill="#7A5240"/><circle cx="372" cy="215" r="9" fill="#7A5240"/>`,
+  classroom: () => `<rect width="400" height="260" fill="#FFF8EE"/><rect y="200" width="400" height="60" fill="#D9C7A6"/><rect x="40" y="30" width="200" height="100" fill="#2F5D45" stroke="#8A6236" stroke-width="6"/><rect x="300" y="35" width="70" height="70" fill="#CFE6F7" stroke="#7A5240" stroke-width="5"/><circle cx="270" cy="40" r="14" fill="#fff" stroke="#444" stroke-width="3"/>
+    ${P(270, 110, "#7A4FA0", 1, { arm: "point" })}
+    ${P(75, 150, "#3B6EA5", .8, { arm: "up" })}${P(185, 150, "#D9363E", .8)}${P(295, 150, "#3E8E4E", .8, { arm: "up" })}
+    <g fill="#B5763A"><rect x="40" y="178" width="70" height="10"/><rect x="150" y="178" width="70" height="10"/><rect x="260" y="178" width="70" height="10"/></g>
+    <path d="M46 188 V214 M104 188 V214 M156 188 V214 M214 188 V214 M266 188 V214 M324 188 V214" stroke="#8A6236" stroke-width="5"/>`,
+  beach: () => `<rect width="400" height="260" fill="#DFF0FA"/><rect y="120" width="400" height="70" fill="#4A90C2"/><rect y="185" width="400" height="75" fill="#F2DDA4"/><circle cx="340" cy="45" r="22" fill="#F2C230"/>
+    <g transform="translate(40 70) scale(.55)">${ICONS.boat}</g><g transform="translate(220 30) scale(.3)">${ICONS.bird}</g><g transform="translate(250 125) scale(.25) rotate(-25 100 80)">${ICONS.fish}</g>
+    <path d="M300 250 V170" stroke="#666" stroke-width="4"/><path d="M250 175 Q300 130 350 175 Z" fill="#D9363E"/>${P(120, 185, "#F2A33A", .75, { sit: true })}<path d="M150 240 H190 V225 H182 V215 H160 V225 H150 Z" fill="#D9B46A"/>`,
+  market: () => `<rect width="400" height="260" fill="#FFF3E0"/><rect y="200" width="400" height="60" fill="#C9B79A"/>
+    <path d="M20 70 H180 L170 95 H30 Z" fill="#3E8E4E"/><rect x="30" y="140" width="140" height="40" fill="#8A6236"/><g fill="#F08A3A"><circle cx="50" cy="135" r="9"/><circle cx="70" cy="135" r="9"/><circle cx="90" cy="135" r="9"/></g><g fill="#F2D35A"><circle cx="115" cy="135" r="9"/><circle cx="135" cy="135" r="9"/></g><g fill="#D9363E"><circle cx="155" cy="135" r="9"/></g>${P(100, 95, "#7A4FA0", .8)}
+    ${P(220, 120, "#D9363E", .9, { arm: "hold" })}<path d="M232 150 h30 l-4 22 h-22 z" fill="#B5763A"/>
+    <ellipse cx="330" cy="190" rx="45" ry="22" fill="#fff" stroke="#999" stroke-width="2"/><circle cx="378" cy="172" r="14" fill="#fff" stroke="#999" stroke-width="2"/><path d="M372 158 l-6 -10 M384 158 l6 -10" stroke="#999" stroke-width="3"/><g stroke="#999" stroke-width="6"><path d="M300 208 v25 M318 210 v25 M345 210 v25 M360 208 v25"/></g>`
+};
+const picSVG = n => `<svg viewBox="0 0 200 160" role="img" aria-label="picture">${ICONS[n]}</svg>`;
+const sceneSVG = n => `<svg viewBox="0 0 400 260" role="img" aria-label="picture">${SCENES[n]()}</svg>`;
+
+const TEST = params.get("test") === "1";
+let prepTimer = null;
+function prepCountdown(){   // 絵の描写：30秒の準備時間（?test=1 では3秒）
+  clearInterval(prepTimer);
+  const total = TEST ? 3 : 30, t0 = Date.now(), at = idx;
+  $("recBtn").disabled = true;
+  const tick = () => {
+    if (idx !== at || $("session").hidden) { clearInterval(prepTimer); $("recBtn").disabled = false; return; }
+    const left = total - Math.floor((Date.now() - t0) / 1000);
+    if (left > 0) { $("status").textContent = `Planning time: ${left} s · 準備時間 ${left}秒`; return; }
+    clearInterval(prepTimer); $("recBtn").disabled = false;
+    $("status").textContent = "Now press ● Record and describe the picture in Japanese (up to 45 seconds). ● Record を押して、日本語で説明してください（45秒まで）。";
+  };
+  tick(); prepTimer = setInterval(tick, 500);
+}
+
 /* ===== 1項目の画面 ===== */
 function renderTrial(){
   const t = TR[idx], P = PATTERNS[t.p];
@@ -655,12 +828,13 @@ function renderTrial(){
   $("progressText").textContent = `${speaker.code} · ${idx + 1} / ${TR.length}`;
   $("progressBar").style.width = (100 * idx / TR.length) + "%";
   $("patternBadge").textContent = `${t.step ? "STEP " + t.step + " · " : ""}${P.name} · ${P.ja}`;
-  const hide = t.p === "L";
+  const hide = t.p === "L" || t.p === "G";
   $("fileName").textContent = hide ? `Item ${idx + 1}` : fileName(speaker, t) + ".wav";
-  $("instruction").textContent = P.say;
+  $("instruction").textContent = t.scene ? "Look at the picture. You have 30 seconds to plan. Then press Record and describe it in Japanese for up to 45 seconds: the place, the people and what they are doing. 絵を見て、どこで、だれが、何をしているかを日本語で説明してください。" : P.say;
+  $("word").hidden = t.p === "G";
   $("word").textContent = hide ? "?" : (t.display || t.word);
   $("word").setAttribute("aria-label", hide ? "Hidden word" : (t.display || t.word));
-  $("cluster").textContent = hide ? (t.accent ? (t.accent === "US" ? "Copy this speaker exactly (American model)" : "Copy this speaker exactly (British model)") : "Listen and repeat") : t.target;
+  $("cluster").textContent = t.p === "G" ? t.target : hide ? (t.accent ? (t.accent === "US" ? "Copy this speaker exactly (American model)" : "Copy this speaker exactly (British model)") : "Listen and repeat") : t.target;
   $("heardBox").hidden = true; heardChoice = null;
   prime = { plays: 0, listens: 0, lastAt: 0, recStartAt: 0 };
   $("prevBtn").disabled = idx === 0;
@@ -678,6 +852,11 @@ function renderTrial(){
     stim.append(n);
   } else if (t.p === "C" || t.p === "D" || t.p === "E") {
     stim.append(buildPrime(t));
+  } else if (t.p === "G") {
+    const d = document.createElement("div"); d.className = "pic" + (t.scene ? " scene" : "");
+    d.innerHTML = t.scene ? sceneSVG(t.scene) : picSVG(t.pic);
+    stim.append(d);
+    if (t.scene) prepCountdown();
   }
 }
 
@@ -1092,6 +1271,14 @@ $("surveyForm").onsubmit = async e => {
 $("surveyHome").onclick = renderStart;
 
 $("demoNote").hidden = !DEMO;
+/* 各画面のいちばん下に「上に戻る」ボタン */
+for (const sec of document.querySelectorAll("main > section, section[id]")) {
+  if (sec.querySelector(":scope > .toTop")) continue;
+  const w = document.createElement("div"); w.className = "toTop";
+  const b = document.createElement("button"); b.type = "button"; b.className = "small"; b.textContent = "↑ Back to top · 上に戻る";
+  b.onclick = () => window.scrollTo({ top: 0, behavior: "smooth" });
+  w.appendChild(b); sec.appendChild(w);
+}
 renderStart();
 </script>
 </body>
