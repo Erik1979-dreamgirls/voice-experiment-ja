@@ -57,6 +57,17 @@ input:focus,select:focus,button:focus-visible{outline:3px solid #9CC3E6;outline-
 ul.plain{padding-left:20px;margin:8px 0}
 .pdfs{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
 .pdfs .btn{min-height:52px}
+.recgrp{margin-top:16px}
+.recgrp h3{font-size:16px;margin:0 0 6px}
+.recitem{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px 0;border-top:1px solid var(--line)}
+.recitem .txt{flex:1 1 220px;min-width:0}
+.recitem .txt b{font-size:20px;display:block}
+.recitem .txt span{color:var(--muted);font-size:13px}
+.recitem .btns{display:flex;gap:8px;flex-wrap:wrap}
+.recitem button{min-height:44px;padding:0 14px;font-size:15px}
+button.rec{background:#B42318;border-color:#B42318;color:#fff}
+button.rec.on{animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.6}}
 footer{color:var(--muted);font-size:13px;text-align:center;padding:24px 0 40px}
 @media (max-width:560px){.two{grid-template-columns:1fr}.choices button{font-size:21px}}
 </style>
@@ -86,7 +97,7 @@ This experiment is for students from India and Indonesia. We are looking for lea
 <section class="card">
 <h2>参加の流れ · How it works</h2>
 <ol>
-<li><b>下の例を試す</b>：実験でどんな音を聞くか、10問の例で体験できます。<br><span class="muted">Try the 10 example questions below.</span></li>
+<li><b>下の例を試す</b>：聞き取りの例10問と、録音の例（単語5つ・文5つ）で、実験を体験できます。<br><span class="muted">Try the 10 listening questions and the recording examples (5 words and 5 sentences) below.</span></li>
 <li><b>応募フォームを送る</b>：名前やメールアドレスなどを書いて送ります。<br><span class="muted">Send the application form.</span></li>
 <li><b>メールが届く</b>：あなた専用の録音ページのリンクが、メールで届きます。<br><span class="muted">You will get an email with a link to your own recording page.</span></li>
 <li><b>録音する</b>：リンクを開いて、画面の説明にしたがって録音します。<br><span class="muted">Open the link and record, following the instructions.</span></li>
@@ -124,6 +135,16 @@ Listen and choose the word you hear: long vowels, small っ, and pitch accent. T
 <a class="btn primary" href="#apply">応募する · Apply now ↓</a>
 </div>
 </div>
+</section>
+
+<!-- ===== 録音の例：単語5つ・文5つ ===== -->
+<section class="card" id="tryrec">
+<h2>録音してみよう · Try recording</h2>
+<p class="muted">実験では、このような単語や文を録音します。♪ で見本を聞いて、● で録音、■ で止めて、▶ で自分の声を聞いてみてください。ここで録音した声は、どこにも送られません。<br>
+In the experiment you will record words and sentences like these. Press ♪ to hear the model, ● to record, ■ to stop, and ▶ to hear yourself. Recordings on this page are not sent anywhere.</p>
+<p class="err" id="recErr" role="alert"></p>
+<div class="recgrp"><h3>単語 · Words (5)</h3><div id="recWords"></div></div>
+<div class="recgrp"><h3>文 · Sentences (5)</h3><div id="recSents"></div></div>
 </section>
 
 <!-- ===== 参加同意書（PDF） ===== -->
@@ -307,6 +328,75 @@ $("qNext").onclick = () => {
 };
 $("qAgain").onclick = startQuiz;
 startQuiz();
+
+/* ===== 録音の例：単語5つ・文5つ（端末の中だけで録音・再生。送らない）=====
+   [音声の id, 画面の文字, ふりがな・ローマ字, 英語, 読み上げる文字]。見本音声 media/audio/<id>.wav を置くとそれを流す */
+const REC_WORDS = [
+  ["rx-shureddaa", "シュレッダー", "しゅれっだー · shureddā", "shredder", "シュレッダー"],
+  ["rx-kagi", "鍵", "かぎ · kagi", "key", "鍵"],
+  ["rx-gakkou", "学校", "がっこう · gakkō", "school", "学校"],
+  ["rx-tokei", "時計", "とけい · tokei", "clock, watch", "時計"],
+  ["rx-byouin", "病院", "びょういん · byōin", "hospital", "病院"]
+];
+const REC_SENTS = [
+  ["rx-machigaete", "間違えていますか。", "まちがえていますか。", "Am I making a mistake?", "間違えていますか。"],
+  ["rx-futte", "雨が降っています。", "あめがふっています。", "It is raining.", "雨が降っています。"],
+  ["rx-kagi-motte", "鍵を持っていますか。", "かぎをもっていますか。", "Do you have the key?", "鍵を持っていますか。"],
+  ["rx-matte", "ちょっと待ってください。", "ちょっとまってください。", "Please wait a moment.", "ちょっと待ってください。"],
+  ["rx-benkyou", "日本語を勉強しています。", "にほんごをべんきょうしています。", "I am studying Japanese.", "日本語を勉強しています。"]
+];
+let recNow = null;   // { mr, stream, btn, item }
+function playModel(id, say){
+  if (audio) audio.pause();
+  const files = ["wav", "mp3"].map(x => CONFIG.MEDIA_BASE + id + "." + x); let k = 0;
+  const next = () => { if (k >= files.length) { speak(say); return; } const a = new Audio(files[k++]); audio = a; a.onerror = next; a.play().catch(next); };
+  next();
+}
+function stopRecording(){
+  if (!recNow) return;
+  const r = recNow; recNow = null;
+  r.btn.textContent = "● 録音 · Rec"; r.btn.classList.remove("on");
+  if (r.mr.state !== "inactive") r.mr.stop();
+}
+async function toggleRec(btn, item){
+  $("recErr").textContent = "";
+  if (recNow && recNow.btn === btn) { stopRecording(); return; }
+  stopRecording();
+  if (!navigator.mediaDevices || !window.MediaRecorder) { $("recErr").textContent = "このブラウザでは録音できません。· Recording is not supported in this browser."; return; }
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+  catch (e) { $("recErr").textContent = "マイクが使えません。ブラウザでマイクを「許可」してください。· The microphone is not available. Please allow microphone access."; return; }
+  if (audio) audio.pause(); if ("speechSynthesis" in window) speechSynthesis.cancel();
+  const mr = new MediaRecorder(stream), parts = [];
+  mr.ondataavailable = e => { if (e.data.size) parts.push(e.data); };
+  mr.onstop = () => {
+    stream.getTracks().forEach(t => t.stop());
+    if (item.url) URL.revokeObjectURL(item.url);
+    item.url = URL.createObjectURL(new Blob(parts, { type: mr.mimeType || "audio/webm" }));
+    item.play.disabled = false; item.play.focus();
+  };
+  recNow = { mr, stream, btn, item };
+  btn.textContent = "■ 停止 · Stop"; btn.classList.add("on");
+  mr.start();
+  setTimeout(() => { if (recNow && recNow.mr === mr) stopRecording(); }, 15000);   // 15秒で自動で止める
+}
+function buildRec(list, box){
+  for (const [id, text, kana, en, say] of list) {
+    const row = document.createElement("div"); row.className = "recitem";
+    const t = document.createElement("div"); t.className = "txt";
+    const b = document.createElement("b"); b.textContent = text; const sp = document.createElement("span"); sp.textContent = `${kana} · ${en}`;
+    t.append(b, sp);
+    const btns = document.createElement("div"); btns.className = "btns";
+    const lis = document.createElement("button"); lis.type = "button"; lis.textContent = "♪ 見本 · Listen"; lis.onclick = () => { stopRecording(); playModel(id, say); };
+    const rec = document.createElement("button"); rec.type = "button"; rec.className = "rec"; rec.textContent = "● 録音 · Rec";
+    const play = document.createElement("button"); play.type = "button"; play.textContent = "▶ 自分の声 · Mine"; play.disabled = true;
+    const item = { url: null, play };
+    rec.onclick = () => toggleRec(rec, item);
+    play.onclick = () => { stopRecording(); if (audio) audio.pause(); if (item.url) { audio = new Audio(item.url); audio.play().catch(() => {}); } };
+    btns.append(lis, rec, play); row.append(t, btns); box.appendChild(row);
+  }
+}
+buildRec(REC_WORDS, $("recWords")); buildRec(REC_SENTS, $("recSents"));
 
 /* ===== 応募フォーム → Google Apps Script（スプレッドシートに記録し、録音ページのリンクをメールで送る） ===== */
 $("applyForm").onsubmit = async (e) => {
