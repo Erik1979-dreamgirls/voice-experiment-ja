@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>研究者用ページ · Voice Experiment</title>
+<style>
+:root{--ink:#1C2230;--muted:#555C6B;--line:#DEDBD2;--bg:#F6F5F1;--card:#FFFFFF;--accent:#1F5F8B;--accent-soft:#E7EFF6;--bad:#B42318;--ok:#2E7D32}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans JP",sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+header{background:var(--card);border-bottom:1px solid var(--line)}
+.wrap{max-width:1040px;margin:0 auto;padding:16px}
+h1{font-size:20px;margin:0}
+h2{font-size:16px;margin:0 0 8px}
+.muted{color:var(--muted);font-size:13px;margin:2px 0 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0}
+label{font-size:13px;color:var(--muted);display:block;margin-bottom:4px}
+input,select,button{font:inherit;font-size:15px;min-height:40px;border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:#fff;color:var(--ink)}
+button{cursor:pointer}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.small{min-height:32px;font-size:13px;padding:2px 10px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+.row>div{display:flex;flex-direction:column}
+.stats{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.chip{background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:3px 10px;font-size:13px;border:1px solid transparent;cursor:pointer}
+.chip.on{background:var(--accent);color:#fff}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:12px;color:var(--muted);font-weight:500}
+td.num{text-align:right;white-space:nowrap}
+td.act{white-space:nowrap;text-align:right}
+tr.playing td{background:var(--accent-soft)}
+.msg{font-size:14px;margin-top:8px}
+.msg.bad{color:var(--bad)}
+.msg.ok{color:var(--ok)}
+pre{background:#F2F1EC;border-radius:8px;padding:10px;max-height:360px;overflow:auto;font-size:12px;white-space:pre-wrap;word-break:break-all}
+audio{width:100%;margin-top:8px}
+.sticky{position:sticky;top:0;z-index:2}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>研究者用ページ · Researcher view</h1>
+  <p class="muted">録音・聞き取りの答え・アンケートを、保管庫（S3）から読み出して見るためのページです。読むことだけができ、消したり書き換えたりはできません。</p>
+</div></header>
+
+<main class="wrap">
+  <section class="card" id="loginCard">
+    <h2>研究者用の合言葉</h2>
+    <div class="row">
+      <div style="flex:1;min-width:240px">
+        <label for="adminToken">合言葉（参加者の合言葉とは別のもの）</label>
+        <input id="adminToken" type="password" autocomplete="off" placeholder="研究者用の合言葉">
+      </div>
+      <div><button class="primary" id="loginBtn" type="button">開く</button></div>
+    </div>
+    <p class="muted">合言葉はこのタブを閉じると消えます（端末には残しません）。</p>
+    <p class="msg" id="loginMsg"></p>
+  </section>
+
+  <section id="app" hidden>
+    <div class="card sticky">
+      <div class="row">
+        <div><label for="speaker">参加者</label>
+          <select id="speaker">
+            <optgroup label="英語版">
+              <option>S1</option><option>S2</option><option>S3</option><option>S4</option>
+              <option>S5</option><option>S6</option><option>N1</option>
+            </optgroup>
+            <optgroup label="日本語版" id="jaGroup"></optgroup>
+          </select></div>
+        <div><label for="folder">種類</label>
+          <select id="folder">
+            <option value="raw">録音（raw）</option>
+            <option value="perception">聞き取り・聞き比べの答え（perception）</option>
+            <option value="survey">アンケート（survey）</option>
+            <option value="meta">録音ごとの記録（meta）</option>
+            <option value="scores">発音の点数（scores）</option>
+          </select></div>
+        <div style="flex:1;min-width:180px"><label for="filter">名前でしぼる（例：airplane、pr1、-tr1）</label>
+          <input id="filter" type="search" placeholder="単語・時点など"></div>
+        <div><label for="sort">並べ方</label>
+          <select id="sort"><option value="name">名前順</option><option value="new">新しい順</option><option value="old">古い順</option></select></div>
+        <div><button class="primary" id="loadBtn" type="button">読み込む</button></div>
+        <div><button id="logoutBtn" type="button">閉じる</button></div>
+      </div>
+      <div class="stats" id="stats"></div>
+      <div class="stats" id="chips"></div>
+      <audio id="player" controls hidden></audio>
+      <p class="msg" id="msg"></p>
+    </div>
+
+    <div class="card">
+      <h2>参加者の画面を確認する（すべての回が開きます）</h2>
+      <p class="muted">参加者と同じ画面を、日付や順番の鍵なしで開きます。録音は保管庫に送られず、この端末の中にだけ残ります（参加者のデータは変わりません）。</p>
+      <div class="stats" id="previewLinks"></div>
+    </div>
+
+    <div class="card">
+      <table>
+        <thead><tr><th>名前</th><th class="num">大きさ</th><th>保存日時</th><th></th></tr></thead>
+        <tbody id="list"><tr><td colspan="4" class="muted">参加者と種類を選んで「読み込む」を押してください。</td></tr></tbody>
+      </table>
+    </div>
+
+    <div class="card" id="appsCard">
+      <div class="row" style="justify-content:space-between;align-items:center">
+        <h2 style="margin:0">日本語版の参加申し込み · Applications</h2>
+        <div class="row" style="gap:8px"><button class="primary small" id="appsBtn" type="button">申し込みを読み込む</button><button class="small" id="appsCsv" type="button" disabled>CSV をダウンロード</button></div>
+      </div>
+      <p class="muted">申し込みページ（voice-experiment-ja/apply.html）から届いた内容です。CSV は tools/make_ja_links.py にそのまま渡せます。名前とメールが入っているので、GitHub のフォルダには保存しないでください。</p>
+      <p class="msg" id="appsMsg"></p>
+      <div style="overflow-x:auto"><table id="appsTable" hidden>
+        <thead><tr><th>受付日時</th><th>氏名</th><th>メール</th><th>大学</th><th>所属</th><th class="num">年齢</th><th>性別</th></tr></thead>
+        <tbody id="appsList"></tbody>
+      </table></div>
+    </div>
+
+    <div class="card" id="jsonCard" hidden>
+      <div class="row" style="justify-content:space-between;align-items:center"><h2 id="jsonTitle" style="margin:0"></h2><button class="small" id="jsonClose" type="button">閉じる</button></div>
+      <pre id="jsonBody"></pre>
+    </div>
+  </section>
+</main>
+
+<script>
+/* 研究者用の受付窓口（API Gateway の POST /researcher）。参加者用と同じ呼び出し URL の後ろに /researcher を付ける */
+const RESEARCHER_URL = "https://0tsvjuvenf.execute-api.ap-northeast-1.amazonaws.com/researcher";
+
+const $ = id => document.getElementById(id);
+const PATTERN = { A: "文字を読む", B: "聞いてまねる（文字あり）", L: "聞いてまねる（文字なし）", S: "文を読む", G: "絵", C: "舌の動き", D: "静止画", E: "唇の動き", R: "英語の説明から", H: "ヒンディー語から", N: "見本" };
+let TOKEN = "", items = [], patternOn = "", playingKey = "";
+try { TOKEN = sessionStorage.getItem("vx_admin") || ""; } catch (e) {}
+
+async function call(body) {
+  const r = await fetch(RESEARCHER_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token: TOKEN, ...body }) });
+  let data = {};
+  try { data = await r.json(); } catch (e) {}
+  if (r.status === 403) throw new Error("合言葉が違います。");
+  if (!r.ok) throw new Error(data.error || data.message || `エラー（${r.status}）`);
+  return data;
+}
+
+function showApp(on) { $("app").hidden = !on; $("loginCard").hidden = on; }
+
+$("loginBtn").onclick = async () => {
+  TOKEN = $("adminToken").value.trim();
+  $("loginMsg").className = "msg"; $("loginMsg").textContent = "確かめています…";
+  try {
+    await call({ action: "list", folder: "raw", speaker: "S1" });
+    try { sessionStorage.setItem("vx_admin", TOKEN); } catch (e) {}
+    $("adminToken").value = ""; $("loginMsg").textContent = "";
+    showApp(true); load();
+  } catch (e) { $("loginMsg").className = "msg bad"; $("loginMsg").textContent = e.message; }
+};
+$("adminToken").addEventListener("keydown", e => { if (e.key === "Enter") $("loginBtn").click(); });
+$("logoutBtn").onclick = () => { TOKEN = ""; try { sessionStorage.removeItem("vx_admin"); } catch (e) {} showApp(false); $("list").innerHTML = ""; };
+
+const fmtSize = n => n < 1024 ? `${n} B` : n < 1048576 ? `${(n / 1024).toFixed(1)} KB` : `${(n / 1048576).toFixed(1)} MB`;
+const fmtDate = s => { const d = new Date(s); return isNaN(d) ? s : d.toLocaleString("ja-JP", { year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" }); };
+const patternOf = name => (name.match(/^[0-9]{1,3}([A-Z])-/) || [])[1] || "";
+
+async function load() {
+  $("msg").className = "msg"; $("msg").textContent = "読み込んでいます…";
+  $("jsonCard").hidden = true; patternOn = "";
+  try {
+    const d = await call({ action: "list", folder: $("folder").value, speaker: $("speaker").value });
+    items = d.items || [];
+    $("msg").textContent = d.truncated ? "ファイルが多いため、最初の5000件だけを表示しています。" : "";
+    render();
+  } catch (e) { $("msg").className = "msg bad"; $("msg").textContent = e.message; if (/合言葉/.test(e.message)) showApp(false); }
+}
+
+function render() {
+  const q = $("filter").value.trim().toLowerCase();
+  let list = items.filter(it => (!q || it.name.toLowerCase().includes(q)) && (!patternOn || patternOf(it.name) === patternOn));
+  const s = $("sort").value;
+  list.sort((a, b) => s === "name" ? a.name.localeCompare(b.name) : s === "new" ? b.date.localeCompare(a.date) : a.date.localeCompare(b.date));
+
+  const total = items.reduce((t, it) => t + it.size, 0);
+  const latest = items.reduce((m, it) => it.date > m ? it.date : m, "");
+  $("stats").innerHTML = "";
+  [[`ファイル ${items.length} 件`], [`合計 ${fmtSize(total)}`], [latest ? `最新 ${fmtDate(latest)}` : "まだファイルがありません"], [q || patternOn ? `表示 ${list.length} 件` : ""]]
+    .filter(([t]) => t).forEach(([t]) => { const b = document.createElement("span"); b.className = "chip"; b.style.cursor = "default"; b.textContent = t; $("stats").append(b); });
+
+  $("chips").innerHTML = "";
+  if ($("folder").value === "raw") {
+    const counts = {};
+    items.forEach(it => { const p = patternOf(it.name); if (p) counts[p] = (counts[p] || 0) + 1; });
+    Object.keys(counts).sort().forEach(p => {
+      const c = document.createElement("button"); c.type = "button"; c.className = "chip" + (patternOn === p ? " on" : "");
+      c.textContent = `${p}：${PATTERN[p] || p} ${counts[p]}`;
+      c.onclick = () => { patternOn = patternOn === p ? "" : p; render(); };
+      $("chips").append(c);
+    });
+  }
+
+  const tb = $("list"); tb.innerHTML = "";
+  if (!list.length) { tb.innerHTML = `<tr><td colspan="4" class="muted">該当するファイルがありません。</td></tr>`; return; }
+  for (const it of list.slice(0, 2000)) {
+    const tr = document.createElement("tr"); if (it.key === playingKey) tr.className = "playing";
+    const isAudio = /\.wav$/i.test(it.name), isJson = /\.json$/i.test(it.name);
+    tr.innerHTML = `<td></td><td class="num"></td><td></td><td class="act"></td>`;
+    tr.children[0].textContent = it.name;
+    tr.children[1].textContent = fmtSize(it.size);
+    tr.children[2].textContent = fmtDate(it.date);
+    const act = tr.children[3];
+    if (isAudio) act.append(btn("▶ 再生", () => play(it, tr)));
+    if (isJson) act.append(btn("中を見る", () => viewJson(it)));
+    act.append(btn("⬇ 保存", () => download(it)));
+    tb.append(tr);
+  }
+  if (list.length > 2000) { const tr = document.createElement("tr"); tr.innerHTML = `<td colspan="4" class="muted">表示は2000件までです。名前でしぼってください。</td>`; tb.append(tr); }
+}
+
+function btn(label, fn) { const b = document.createElement("button"); b.type = "button"; b.className = "small"; b.textContent = label; b.style.marginLeft = "6px"; b.onclick = fn; return b; }
+
+async function play(it, tr) {
+  try {
+    const { url } = await call({ action: "get", key: it.key });
+    playingKey = it.key; document.querySelectorAll("tr.playing").forEach(x => x.className = ""); tr.className = "playing";
+    const p = $("player"); p.hidden = false; p.src = url; p.play().catch(() => {});
+    $("msg").className = "msg"; $("msg").textContent = `再生中：${it.name}`;
+  } catch (e) { $("msg").className = "msg bad"; $("msg").textContent = e.message; }
+}
+
+async function download(it) {
+  try { const { url } = await call({ action: "get", key: it.key, download: true }); location.href = url; }
+  catch (e) { $("msg").className = "msg bad"; $("msg").textContent = e.message; }
+}
+
+async function viewJson(it) {
+  try {
+    const { url } = await call({ action: "get", key: it.key });
+    const r = await fetch(url); const txt = await r.text();
+    let pretty = txt; try { pretty = JSON.stringify(JSON.parse(txt), null, 2); } catch (e) {}
+    $("jsonTitle").textContent = it.name; $("jsonBody").textContent = pretty; $("jsonCard").hidden = false;
+    $("jsonCard").scrollIntoView({ behavior: "smooth" });
+  } catch (e) { $("msg").className = "msg bad"; $("msg").textContent = "中身を読めませんでした。S3 の CORS に GET が入っているか確かめてください。"; }
+}
+
+["S1","S2","S3","S4","S5","S6","N1"].forEach(c => { const a = document.createElement("a"); a.className = "chip"; a.style.textDecoration = "none"; a.textContent = c + " の画面"; a.href = `./?s=${c}&test=1&demo=1`; a.target = "_blank"; a.rel = "noopener"; $("previewLinks").append(a); });
+/* 日本語版の番号：J1〜J20 と日本語の見本 JN（人数が増えたら 20 を変える） */
+for (let i = 1; i <= 20; i++) { const o = document.createElement("option"); o.textContent = "J" + i; $("jaGroup").append(o); }
+{ const o = document.createElement("option"); o.textContent = "JN"; $("jaGroup").append(o); }
+$("loadBtn").onclick = load;
+$("speaker").onchange = load;
+$("folder").onchange = load;
+$("filter").oninput = render;
+$("sort").onchange = render;
+$("jsonClose").onclick = () => { $("jsonCard").hidden = true; };
+
+/* 参加申し込み：一覧と CSV（Excel で文字化けしないよう BOM つき UTF-8） */
+const GENDER = { female: "女性", male: "男性", other: "その他", no_answer: "答えない" };
+const APP_COLS = ["received_at", "name", "email", "university", "affiliation", "age", "gender", "lang", "file"];
+let apps = [];
+$("appsBtn").onclick = async () => {
+  $("appsMsg").className = "msg"; $("appsMsg").textContent = "読み込んでいます…";
+  try {
+    const d = await call({ action: "applications" });
+    apps = d.items || [];
+    const tb = $("appsList"); tb.innerHTML = "";
+    for (const a of apps) {
+      const tr = document.createElement("tr");
+      [fmtDate(a.received_at || ""), a.name, a.email, a.university, a.affiliation, a.age, GENDER[a.gender] || a.gender].forEach((v, i) => {
+        const td = document.createElement("td"); td.textContent = v ?? ""; if (i === 5) td.className = "num"; tr.append(td); });
+      tb.append(tr);
+    }
+    $("appsTable").hidden = !apps.length; $("appsCsv").disabled = !apps.length;
+    $("appsMsg").textContent = apps.length ? `${apps.length} 件${d.truncated ? "（最初の1000件）" : ""}` : "まだ申し込みはありません。";
+  } catch (e) { $("appsMsg").className = "msg bad"; $("appsMsg").textContent = e.message; }
+};
+$("appsCsv").onclick = () => {
+  const q = v => { const t = String(v ?? ""); const safe = /^[=+\-@]/.test(t) ? "'" + t : t; return '"' + safe.replace(/"/g, '""') + '"'; };
+  const csv = "\ufeff" + [APP_COLS.join(","), ...apps.map(a => APP_COLS.map(c => q(a[c])).join(","))].join("\r\n") + "\r\n";
+  const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+  const d = new Date(), stamp = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
+  const a = document.createElement("a"); a.href = url; a.download = `applications-${stamp}.csv`; document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+};
+if (TOKEN) { showApp(true); load(); }
+</script>
+</body>
+</html>
