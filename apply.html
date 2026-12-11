@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Japanese Voice Recording Study – Apply · 日本語の音声録音研究　参加申し込み</title>
+<style>
+:root{--ink:#1C2230;--muted:#555C6B;--line:#DEDBD2;--bg:#F6F5F1;--card:#FFFFFF;--accent:#1F5F8B;--accent-soft:#E7EFF6;--rec:#B42318;--ok:#14632F}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans JP",sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
+header{background:#FBFAF7;border-bottom:1px solid var(--line)}
+.wrap{max-width:760px;margin:0 auto;padding:16px 20px}
+h1{font-size:22px;margin:0}
+h2{font-size:18px;margin:0 0 10px}
+.ja{color:var(--muted);font-size:.92em}
+.muted{color:var(--muted);font-size:14px;margin:4px 0 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin:16px 0}
+ul.facts{margin:8px 0 0;padding-left:20px}
+ul.facts li{margin:4px 0}
+button{font:inherit;font-weight:600;min-height:46px;padding:0 18px;border-radius:10px;border:1px solid #C9C5BA;background:#fff;color:var(--ink);cursor:pointer}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.rec{background:var(--rec);border-color:var(--rec);color:#fff;min-width:150px}
+button.big{min-height:56px;font-size:18px;padding:0 28px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.center{justify-content:center;text-align:center}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:6px}
+.tab{min-height:38px;font-weight:500;border-radius:999px;padding:0 14px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.word{font-size:46px;font-weight:700;text-align:center;margin:10px 0 0}
+.read{text-align:center;color:var(--muted);margin:0 0 12px}
+.status{font-size:14px;min-height:22px;text-align:center;margin-top:8px}
+audio{display:block;width:100%;max-width:420px;margin:10px auto 0}
+.note{background:#FFF6E5;border:1px solid #F0D9A8;border-radius:10px;padding:10px 14px;font-size:14px}
+form{display:grid;gap:14px}
+label{font-weight:600;font-size:15px;display:block;margin-bottom:4px}
+label .ja{font-weight:400}
+input,select{font:inherit;width:100%;min-height:46px;border:1px solid #C9C5BA;border-radius:10px;padding:8px 12px;background:#fff;color:var(--ink)}
+input:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
+.hint{font-size:13px;color:var(--muted);margin-top:3px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:560px){.two{grid-template-columns:1fr}.word{font-size:38px}}
+.consent{background:#FBFAF7;border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:14px}
+.consent ol{margin:6px 0 0;padding-left:20px}
+.check{display:flex;gap:10px;align-items:flex-start;font-weight:600}
+.check input{width:22px;height:22px;min-height:0;margin-top:2px;flex:none}
+.err{color:#9A2A12;font-size:14px;margin:0}
+.bad input,.bad select{border-color:#B42318;background:#FFF7F6}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.done{text-align:center}
+.done b{display:block;font-size:22px;color:var(--ok);margin-bottom:6px}
+.recdot{display:inline-block;width:10px;height:10px;border-radius:5px;background:#fff;margin-right:6px;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.2}}
+footer{font-size:13px;color:var(--muted);text-align:center;padding:10px 0 30px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Japanese Voice Recording Study <span class="ja">· 日本語の音声録音研究</span></h1>
+  <p class="muted">For learners of Japanese at IIT Hyderabad (India) and Universitas Negeri Semarang, UNNES (Indonesia) · IIT ハイデラバード（インド）とスマラン国立大学 UNNES（インドネシア）で日本語を学ぶ方へ</p>
+</div></header>
+
+<main class="wrap">
+
+<section class="card">
+  <h2>About the study <span class="ja">· 研究について</span></h2>
+  <p>We are studying how learners of Japanese pronounce Japanese words and sentences. You will read and repeat Japanese on a web page and record your voice with your phone or computer.</p>
+  <p class="ja">日本語を学ぶ人が、日本語のことばや文をどのように発音するかを調べています。ウェブページで日本語を読んだり、聞いてまねしたりして、スマートフォンかパソコンで声を録音します。</p>
+  <ul class="facts">
+    <li>You only need a web browser and a microphone. No app to install. <span class="ja">ブラウザとマイクがあれば参加できます（アプリは不要）。</span></li>
+    <li>Recordings are used only for research and are kept private. <span class="ja">録音は研究だけに使い、公開しません。</span></li>
+    <li>After you apply, we will email you your personal recording link. <span class="ja">申し込みのあと、あなた専用の録音リンクをメールでお送りします。</span></li>
+  </ul>
+</section>
+
+<section class="card" id="demoCard">
+  <h2>Try a recording <span class="ja">· 録音を試してみる</span></h2>
+  <p class="muted">This is what the recording page looks like. Listen, then record yourself and play it back. <b>This practice is not saved or sent anywhere.</b><br>
+  <span class="ja">本番の録音ページはこのような画面です。聞いてから自分の声を録音し、聞き直してみてください。<b>この練習は保存も送信もされません。</b></span></p>
+  <div class="tabs" id="demoTabs"></div>
+  <div class="word" id="demoWord"></div>
+  <p class="read" id="demoRead"></p>
+  <div class="row center">
+    <button type="button" id="listenBtn">▶ Listen · 聞く</button>
+    <button type="button" class="rec" id="recBtn">● Record · 録音</button>
+  </div>
+  <audio id="demoAudio" controls hidden></audio>
+  <p class="status" id="demoStatus"></p>
+</section>
+
+<section class="card" id="applyIntro">
+  <h2>Apply to take part <span class="ja">· 参加を申し込む</span></h2>
+  <p>If you would like to take part, press the button and fill in the form (about 2 minutes).<br>
+  <span class="ja">参加したい方は、ボタンを押してフォームに入力してください（2分ほどです）。</span></p>
+  <div class="row center"><button type="button" class="primary big" id="openForm">Apply now · 参加を申し込む</button></div>
+</section>
+
+<section class="card" id="formCard" hidden>
+  <h2>Application form <span class="ja">· 申し込みフォーム</span></h2>
+  <form id="form" novalidate>
+    <div class="field" data-f="university">
+      <label for="university">University <span class="ja">· 大学名</span></label>
+      <input id="university" name="university" list="unis" maxlength="120" autocomplete="organization" placeholder="e.g. IIT Hyderabad / UNNES">
+      <datalist id="unis"><option value="Indian Institute of Technology Hyderabad (IIT Hyderabad)"><option value="Universitas Negeri Semarang (UNNES)"></datalist>
+    </div>
+    <div class="field" data-f="affiliation">
+      <label for="affiliation">Department / course and year <span class="ja">· 所属（学部・学科・学年）</span></label>
+      <input id="affiliation" name="affiliation" maxlength="120" placeholder="e.g. Japanese course, 2nd year">
+    </div>
+    <div class="field" data-f="name">
+      <label for="name">Full name <span class="ja">· 氏名</span></label>
+      <input id="name" name="name" maxlength="80" autocomplete="name">
+    </div>
+    <div class="two">
+      <div class="field" data-f="age">
+        <label for="age">Age <span class="ja">· 年齢</span></label>
+        <input id="age" name="age" type="number" inputmode="numeric" min="15" max="99">
+      </div>
+      <div class="field" data-f="gender">
+        <label for="gender">Gender <span class="ja">· 性別</span></label>
+        <select id="gender" name="gender">
+          <option value="">— Select · 選んでください —</option>
+          <option value="female">Female · 女性</option>
+          <option value="male">Male · 男性</option>
+          <option value="other">Other · その他</option>
+          <option value="no_answer">Prefer not to say · 答えない</option>
+        </select>
+      </div>
+    </div>
+    <div class="field" data-f="email">
+      <label for="email">Email address <span class="ja">· メールアドレス</span></label>
+      <input id="email" name="email" type="email" maxlength="254" autocomplete="email">
+      <p class="hint">We will send your recording link to this address. <span class="ja">録音リンクをこのアドレスに送ります。</span></p>
+    </div>
+    <div class="field" data-f="email2">
+      <label for="email2">Email address again <span class="ja">· メールアドレス（確認）</span></label>
+      <input id="email2" type="email" maxlength="254" autocomplete="off">
+    </div>
+    <div class="hp" aria-hidden="true"><label for="website">Website</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
+
+    <div class="consent">
+      <b>Before you apply <span class="ja">· 申し込みの前に</span></b>
+      <ol>
+        <li>Taking part is voluntary. You can stop at any time without any disadvantage. <span class="ja">参加は自由です。いつやめても不利益はありません。</span></li>
+        <li>Your recordings and answers are used only for research, processed as numbers and statistics, and never published in a way that identifies you. <span class="ja">録音と回答は研究だけに使い、数値・統計として処理します。あなたとわかる形で公開することはありません。</span></li>
+        <li>Your name and email are used only to contact you about this study and are deleted after the study ends. <span class="ja">氏名とメールアドレスは、この研究の連絡だけに使い、研究の終了後に削除します。</span></li>
+        <li>Questions: Eri Kondo, The University of Kitakyushu (f4dcb001@eng.kitakyu-u.ac.jp). <span class="ja">問い合わせ：北九州市立大学　近藤恵理</span></li>
+      </ol>
+      <p class="hint">You will receive the full consent form with your recording link. <span class="ja">正式な同意書は、録音リンクと一緒にお送りします。</span></p>
+    </div>
+    <div class="field" data-f="consent">
+      <label class="check"><input type="checkbox" id="consent"> <span>I have read the above and agree to take part. <span class="ja">上の内容を読み、参加に同意します。</span></span></label>
+    </div>
+
+    <p class="err" id="formErr" role="alert"></p>
+    <div class="row center"><button type="submit" class="primary big" id="sendBtn">Send · 送信する</button></div>
+  </form>
+</section>
+
+<section class="card done" id="doneCard" hidden>
+  <b>Thank you! · ありがとうございます</b>
+  <p>Your application has been received. We will email you within a few days.<br>
+  <span class="ja">申し込みを受け付けました。数日以内にメールでご連絡します。</span></p>
+</section>
+
+</main>
+<footer>The University of Kitakyushu · 北九州市立大学　Graduate School of International Environmental Engineering</footer>
+
+<script>
+/* 申し込みの受付窓口（API Gateway の POST /apply → Lambda voice-apply）。空なら試しモード（送信しない） */
+const APPLY_URL = "https://0tsvjuvenf.execute-api.ap-northeast-1.amazonaws.com/apply";
+
+const $ = id => document.getElementById(id);
+
+/* ---------- 録音の例（端末の中だけ。保存も送信もしない） ---------- */
+const DEMO = [
+  { w: "さくら", r: "sakura · cherry blossom" },
+  { w: "ありがとう", r: "arigatou · thank you" },
+  { w: "ポップコーン", r: "poppukoon · popcorn" },
+  { w: "がっこうに いきます。", r: "gakkou ni ikimasu · I go to school." }
+];
+let cur = 0, rec = null, chunks = [], stream = null, timer = null, audioUrl = "";
+DEMO.forEach((d, i) => { const b = document.createElement("button"); b.type = "button"; b.className = "tab"; b.textContent = d.w.replace("。", ""); b.onclick = () => pick(i); $("demoTabs").append(b); });
+function pick(i) {
+  cur = i; $("demoWord").textContent = DEMO[i].w; $("demoRead").textContent = DEMO[i].r;
+  [...$("demoTabs").children].forEach((b, k) => b.classList.toggle("on", k === i));
+  $("demoAudio").hidden = true; $("demoStatus").textContent = "";
+}
+pick(0);
+$("listenBtn").onclick = () => {
+  if (!("speechSynthesis" in window)) { $("demoStatus").textContent = "This browser cannot play the example voice. · このブラウザでは見本の音声を出せません。"; return; }
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(DEMO[cur].w.replace(/ /g, ""));
+  u.lang = "ja-JP"; u.rate = 0.85;
+  const v = speechSynthesis.getVoices().find(x => /^ja/i.test(x.lang)); if (v) u.voice = v;
+  speechSynthesis.speak(u);
+};
+$("recBtn").onclick = async () => {
+  if (rec && rec.state === "recording") { rec.stop(); return; }
+  if (!navigator.mediaDevices || !window.MediaRecorder) { $("demoStatus").textContent = "Recording is not supported in this browser. Please try Chrome or Safari. · このブラウザでは録音できません。Chrome か Safari でお試しください。"; return; }
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+  catch (e) { $("demoStatus").textContent = "Please allow the microphone. · マイクの使用を許可してください。"; return; }
+  chunks = []; rec = new MediaRecorder(stream);
+  rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+  rec.onstop = () => {
+    clearTimeout(timer); stream.getTracks().forEach(t => t.stop());
+    if (audioUrl) URL.revokeObjectURL(audioUrl);
+    audioUrl = URL.createObjectURL(new Blob(chunks, { type: rec.mimeType || "audio/webm" }));
+    $("demoAudio").src = audioUrl; $("demoAudio").hidden = false;
+    $("recBtn").innerHTML = "● Record again · もう一度"; $("demoStatus").textContent = "Press ▶ to hear yourself. · ▶ で自分の声を聞けます。";
+  };
+  rec.start();
+  $("recBtn").innerHTML = '<span class="recdot"></span>Stop · 止める';
+  $("demoStatus").textContent = "Recording… say the word now. · 録音中…いま言ってください。";
+  timer = setTimeout(() => { if (rec.state === "recording") rec.stop(); }, 6000);
+};
+
+/* ---------- 申し込みフォーム ---------- */
+$("openForm").onclick = () => { $("applyIntro").hidden = true; $("formCard").hidden = false; $("formCard").scrollIntoView({ behavior: "smooth" }); $("university").focus({ preventScroll: true }); };
+
+const MSG = {
+  university: "Please enter your university. · 大学名を入れてください。",
+  affiliation: "Please enter your department / course and year. · 所属を入れてください。",
+  name: "Please enter your full name. · 氏名を入れてください。",
+  age: "Please enter your age (15–99). · 年齢（15〜99）を入れてください。",
+  gender: "Please choose one. · 性別を選んでください。",
+  email: "Please check your email address. · メールアドレスを確かめてください。",
+  email2: "The two email addresses are different. · 2つのメールアドレスが違います。",
+  consent: "Please check the consent box. · 同意のチェックを入れてください。"
+};
+function check() {
+  const v = id => $(id).value.trim(), bad = [];
+  if (v("university").length < 2) bad.push("university");
+  if (!v("affiliation")) bad.push("affiliation");
+  if (!v("name")) bad.push("name");
+  const age = Number(v("age")); if (!Number.isInteger(age) || age < 15 || age > 99) bad.push("age");
+  if (!$("gender").value) bad.push("gender");
+  if (!/^[^@\s<>]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(v("email"))) bad.push("email");
+  else if (v("email").toLowerCase() !== v("email2").toLowerCase()) bad.push("email2");
+  if (!$("consent").checked) bad.push("consent");
+  return bad;
+}
+function showBad(bad) {
+  document.querySelectorAll(".field").forEach(f => f.classList.toggle("bad", bad.includes(f.dataset.f)));
+  $("formErr").innerHTML = ""; bad.forEach(k => { const d = document.createElement("div"); d.textContent = MSG[k] || k; $("formErr").append(d); });
+  if (bad.length) { const f = document.querySelector(`.field[data-f="${bad[0]}"] input, .field[data-f="${bad[0]}"] select`); if (f) f.focus(); }
+}
+$("form").onsubmit = async e => {
+  e.preventDefault();
+  const bad = check(); showBad(bad); if (bad.length) return;
+  $("sendBtn").disabled = true; $("sendBtn").textContent = "Sending… · 送信中…";
+  const data = {
+    university: $("university").value.trim(), affiliation: $("affiliation").value.trim(), name: $("name").value.trim(),
+    age: Number($("age").value), gender: $("gender").value, email: $("email").value.trim(),
+    consent: $("consent").checked, website: $("website").value, lang: (navigator.language || "").startsWith("ja") ? "ja" : "en"
+  };
+  try {
+    if (APPLY_URL) {
+      const r = await fetch(APPLY_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
+      if (r.status === 400) { const d = await r.json().catch(() => ({})); showBad((d.fields || []).filter(k => MSG[k])); throw new Error("form"); }
+      if (!r.ok) throw new Error("server");
+    }
+    $("formCard").hidden = true; $("doneCard").hidden = false; $("doneCard").scrollIntoView({ behavior: "smooth" });
+  } catch (err) {
+    if (err.message !== "form") $("formErr").textContent = "Sorry, we could not send your application. Please try again later, or email f4dcb001@eng.kitakyu-u.ac.jp. · 送信できませんでした。時間をおいてもう一度お試しいただくか、メールでご連絡ください。";
+    $("sendBtn").disabled = false; $("sendBtn").textContent = "Send · 送信する";
+  }
+};
+</script>
+</body>
+</html>
