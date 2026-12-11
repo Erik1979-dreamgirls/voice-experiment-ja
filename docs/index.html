@@ -58,6 +58,29 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
 .anim svg{width:100%;height:100%;display:block}
 .chip{display:inline-block;padding:4px 10px;border-radius:999px;border:1px solid var(--line);font-size:14px;color:var(--muted)}
 .chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+/* 2026-12：ホームのタイル（横並び・大きいボタン） */
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin:6px 0 4px}
+.stile{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:4px;min-height:118px;padding:14px;border-radius:14px;text-align:left;font-size:13px;line-height:1.35;font-weight:600;white-space:normal}
+.stile b{font-size:21px;line-height:1.1}
+.stile .sd{font-weight:500}
+.stile .st{margin-top:auto;font-size:13px}
+.stile.blue{background:#1F5F8B;border-color:#1F5F8B;color:#fff}
+.stile.sky{background:#CDEBFA;border-color:#8CCBEB;color:#0F3F5E}
+.stile.done{opacity:.8}
+.stile:disabled{opacity:.45}
+@media (max-width:560px){.sgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.stile{min-height:110px;padding:12px}.stile b{font-size:19px}}
+/* 2026-12：スマートフォン用（幅560px以下）。見出し・文字・余白を少し小さく、アニメーションを小さくして、録音ボタンまでの距離を短く */
+@media (max-width:560px){
+  h1{font-size:17px}
+  .wrap{padding-left:14px;padding-right:14px}
+  .card{padding:14px}
+  .word{font-size:38px}
+  .badge{font-size:12px}
+  .anim{width:170px;height:150px}
+  .pic svg{max-width:200px}
+  .pic.scene svg{max-width:100%}
+  .demo{font-size:13px;padding:8px 12px}
+}
 .q{display:flex;flex-direction:column;gap:6px;margin:0 0 18px;border:0;padding:0}
 .q legend,.q>label:first-child{font-weight:600;margin-bottom:4px;padding:0}
 fieldset.q label{display:flex;align-items:center;gap:8px;min-height:40px}
@@ -80,7 +103,7 @@ fieldset.q label{display:flex;align-items:center;gap:8px;min-height:40px}
 <h2 style="margin-top:16px" id="startTitle">Your recording page · あなたの録音ページ</h2>
 <p class="demo" id="noLink" hidden>Please open this page from the personal link you received by email. メールで届いたあなた専用のリンクから開いてください。</p>
 <p class="muted" style="margin:-6px 0 14px">Record in pairs: one speaker and one assistant. The assistant plays the material, the speaker says the word. ふたりで録音します。</p>
-<div class="grid" id="speakers" style="max-width:420px"></div>
+<div class="grid" id="speakers" style="max-width:840px"></div>
 <div id="nativeSection" style="margin-top:28px">
 <h2>Model voice · native speaker</h2>
 <p class="muted" style="margin:-6px 0 14px">For the native speaker only. These recordings become the sample played by “♪ Listen”. ネイティブ見本の録音用です。</p>
@@ -959,15 +982,23 @@ function renderStart(){
     else {
       const prog = document.createElement("p"); prog.className = "muted"; prog.style.margin = "0";
       prog.textContent = `${sp.code} · ${n} recorded · 録音した数`;
-      const stepBtn = (label, done, total, go) => {
-        const x = document.createElement("button");
-        x.type = "button"; x.className = "small" + (done >= total ? "" : " primary");
-        x.textContent = `${label} (${done} / ${total})${done >= total ? " ✓" : ""}`;
+      /* 2026-12：横に並ぶ大きいタイル。Basic＝青、Advanced＝水色 */
+      const tile = (title, desc, status, tone, go) => {
+        const x = document.createElement("button"); x.type = "button"; x.className = "stile " + tone;
+        x.innerHTML = "<b></b><span class='sd'></span><span class='st'></span>";
+        x.children[0].textContent = title; x.children[1].textContent = desc; x.children[2].textContent = status;
         x.onclick = go; return x;
       };
+      const stepBtn = (label, done, total, go, tone = "blue") => {
+        const i = label.indexOf(" · "), title = i < 0 ? label : label.slice(0, i), desc = i < 0 ? "" : label.slice(i + 3);
+        const x = tile(title, desc, done >= total ? `✓ done · ${done} / ${total}` : `▶ ${done} / ${total}`, tone, go);
+        if (done >= total) x.classList.add("done"); return x;
+      };
+      const grid = () => { const g = document.createElement("div"); g.className = "sgrid"; return g; };
+      const gB = grid(), gA = grid();
       const ps = percState(sp), sv = store.get("survey_" + sp.code);
       const head = t => { const h = document.createElement("h3"); h.textContent = t; h.style.margin = "14px 0 2px"; h.style.fontSize = "16px"; return h; };
-      wrap.append(prog, head("Basic · 基礎"),
+      gB.append(
         stepBtn("STEP 1 · Words: text & audio", countDone(sp, STEP_LISTS[1]), STEP_LISTS[1].length, () => { step = 1; startSession(sp); }),
         stepBtn("STEP 2 · Words: animations", countDone(sp, STEP_LISTS[2]), STEP_LISTS[2].length, () => { step = 2; startSession(sp); }),
         stepBtn("STEP 3 · Listening test (length, っ, accent)", ps.answers.length, percTrials(sp).length, () => startPerc(sp)),
@@ -979,14 +1010,12 @@ function renderStart(){
           x.disabled = !percDone; return x; })(),
         stepBtn("STEP 5 · Phrases & sentences", countDone(sp, STEP_LISTS[5]), STEP_LISTS[5].length, () => { step = 5; startSession(sp); }),
         stepBtn("STEP 6 · Loanwords, compounds & pictures · 外来語・複合語・絵", countDone(sp, STEP_LISTS[6]), STEP_LISTS[6].length, () => { step = 6; startSession(sp); }),
-        (() => { const x = document.createElement("button"); x.type = "button";
-          x.className = "small" + (sv ? "" : " primary"); x.textContent = sv ? "Survey · アンケート ✓" : "Survey · アンケート（STEP 5 のあと）";
-          x.onclick = () => showSurvey(sp); return x; })(),
-        head("Advanced · 上級"),
-        stepBtn("Advanced 1 · Syllables and morae · 音節とモーラ", countDone(sp, STEP_LISTS[7]), STEP_LISTS[7].length, () => { step = 7; startSession(sp); }),
-        stepBtn("Advanced 2 · Polite Japanese · 丁寧語・敬語", countDone(sp, STEP_LISTS[8]), STEP_LISTS[8].length, () => { step = 8; startSession(sp); }),
-        stepBtn("Advanced 3 · Business Japanese · ビジネス日本語", countDone(sp, STEP_LISTS[9]), STEP_LISTS[9].length, () => { step = 9; startSession(sp); }),
-        sb);
+        (() => { const x = tile("Survey", "アンケート（STEP 5 のあと）", sv ? "✓ done" : "▶ start", "sky", () => showSurvey(sp)); if (sv) x.classList.add("done"); return x; })());
+      gA.append(
+        stepBtn("Advanced 1 · Syllables and morae · 音節とモーラ", countDone(sp, STEP_LISTS[7]), STEP_LISTS[7].length, () => { step = 7; startSession(sp); }, "sky"),
+        stepBtn("Advanced 2 · Polite Japanese · 丁寧語・敬語", countDone(sp, STEP_LISTS[8]), STEP_LISTS[8].length, () => { step = 8; startSession(sp); }, "sky"),
+        stepBtn("Advanced 3 · Business Japanese · ビジネス日本語", countDone(sp, STEP_LISTS[9]), STEP_LISTS[9].length, () => { step = 9; startSession(sp); }, "sky"));
+      wrap.append(prog, head("Basic · 基礎"), gB, head("Advanced · 上級"), gA, sb);
     }
     box.appendChild(wrap);
   }
