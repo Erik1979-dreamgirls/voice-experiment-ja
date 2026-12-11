@@ -1158,7 +1158,7 @@ function prepCountdown(){   // 絵の描写：30秒の準備時間（?test=1 で
     const left = total - Math.floor((Date.now() - t0) / 1000);
     if (left > 0) { $("status").textContent = `Planning time: ${left} s · 準備時間 ${left}秒`; return; }
     clearInterval(prepTimer); $("recBtn").disabled = false;
-    $("status").textContent = "Now press ● Record and describe the picture in Japanese (up to 45 seconds). ● Record を押して、日本語で説明してください（45秒まで）。";
+    $("status").textContent = "Now press ● Record and describe the picture in Japanese (up to 45 seconds). ● Record を押して、日本語で描写してください（45秒まで）。";
   };
   tick(); prepTimer = setInterval(tick, 500);
 }
@@ -1176,7 +1176,7 @@ function renderTrial(){
   $("patternBadge").textContent = `${t.step ? stepLabel(t.step) + " · " : ""}${P.name} · ${P.ja}`;
   const hide = t.p === "L" || t.p === "G";
   $("fileName").textContent = hide ? `Item ${idx + 1}` : fileName(speaker, t) + (t.p === "F" ? "-a1, -a2, -a3.wav" : ".wav");
-  $("instruction").textContent = t.scene ? "Look at the picture. You have 30 seconds to plan. Then press Record and describe it in Japanese for up to 45 seconds: the place, the people and what they are doing. 絵を見て、どこで、だれが、何をしているかを日本語で説明してください。" : P.say;
+  $("instruction").textContent = t.scene ? "Look at the picture. You have 30 seconds to plan. Then press Record and describe it in Japanese for up to 45 seconds: the place, the people and what they are doing. 絵を見て、どこで、だれが、何をしているかを日本語で描写してください。" : P.say;
   $("word").hidden = t.p === "G";
   $("word").textContent = hide ? "?" : (t.display || t.word);
   $("word").setAttribute("aria-label", hide ? "Hidden word" : (t.display || t.word));
