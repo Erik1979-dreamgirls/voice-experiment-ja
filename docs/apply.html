@@ -174,11 +174,12 @@ const APPLY_URL = "https://0tsvjuvenf.execute-api.ap-northeast-1.amazonaws.com/a
 const $ = id => document.getElementById(id);
 
 /* ---------- 録音の例（端末の中だけ。保存も送信もしない） ---------- */
+/* 本番の課題に出ない語だけを使う（練習で本番の語を先に覚えないように）。見本の音は media/audio/demo-<id>.wav、なければ端末の読み上げ */
 const DEMO = [
-  { w: "さくら", r: "sakura · cherry blossom" },
-  { w: "ありがとう", r: "arigatou · thank you" },
-  { w: "ポップコーン", r: "poppukoon · popcorn" },
-  { w: "がっこうに いきます。", r: "gakkou ni ikimasu · I go to school." }
+  { id: "sakura", w: "さくら", r: "sakura · cherry blossom" },
+  { id: "taiwan", w: "タイワン", r: "taiwan · Taiwan" },
+  { id: "aisukuriimu", w: "アイスクリーム", r: "aisukuriimu · ice cream" },
+  { id: "omachikudasai", w: "おまちください。", r: "omachi kudasai · Please wait." }
 ];
 let cur = 0, rec = null, chunks = [], stream = null, timer = null, audioUrl = "";
 DEMO.forEach((d, i) => { const b = document.createElement("button"); b.type = "button"; b.className = "tab"; b.textContent = d.w.replace("。", ""); b.onclick = () => pick(i); $("demoTabs").append(b); });
@@ -188,13 +189,25 @@ function pick(i) {
   $("demoAudio").hidden = true; $("demoStatus").textContent = "";
 }
 pick(0);
+let sample = null;
+function speakJa(text) {
+  const NO = "This device has no Japanese voice. Please try another browser (Chrome or Safari) or device. · この端末には日本語の読み上げの声がありません。別のブラウザか端末でお試しください。";
+  if (!("speechSynthesis" in window)) { $("demoStatus").textContent = NO; return; }
+  const go = () => {
+    const v = speechSynthesis.getVoices().find(x => /^ja/i.test(x.lang));
+    if (!v && speechSynthesis.getVoices().length) { $("demoStatus").textContent = NO; return; }
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text.replace(/ /g, "")); u.lang = "ja-JP"; u.rate = 0.85; if (v) u.voice = v;
+    speechSynthesis.speak(u);
+  };
+  if (speechSynthesis.getVoices().length) go(); else { speechSynthesis.onvoiceschanged = () => { speechSynthesis.onvoiceschanged = null; go(); }; setTimeout(go, 600); }
+}
 $("listenBtn").onclick = () => {
-  if (!("speechSynthesis" in window)) { $("demoStatus").textContent = "This browser cannot play the example voice. · このブラウザでは見本の音声を出せません。"; return; }
-  speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(DEMO[cur].w.replace(/ /g, ""));
-  u.lang = "ja-JP"; u.rate = 0.85;
-  const v = speechSynthesis.getVoices().find(x => /^ja/i.test(x.lang)); if (v) u.voice = v;
-  speechSynthesis.speak(u);
+  $("demoStatus").textContent = "";
+  if (sample) { sample.pause(); sample = null; }
+  const a = new Audio(`media/audio/demo-${DEMO[cur].id}.wav`); sample = a;
+  a.onerror = () => { if (sample === a) speakJa(DEMO[cur].w); };
+  a.play().catch(() => { if (sample === a && a.error) speakJa(DEMO[cur].w); });
 };
 $("recBtn").onclick = async () => {
   if (rec && rec.state === "recording") { rec.stop(); return; }
