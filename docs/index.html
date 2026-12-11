@@ -316,7 +316,7 @@ fieldset.q label{display:flex;align-items:center;gap:8px;min-height:40px}
 <script>
 /* ===== 設定 ===== */
 const CONFIG = {
-  API_URL: "https://0tsvjuvenf.execute-api.ap-northeast-1.amazonaws.com/upload-url",          // 例: "https://xxxx.execute-api.ap-northeast-1.amazonaws.com/upload-url"（空ならデモモード）
+  API_URL: "",   // 日本語版はまだ AWS につないでいないので空（録音は端末に残してダウンロード）。つなぐときは英語版と同じ形で "https://xxxx.execute-api.ap-northeast-1.amazonaws.com/upload-url" を入れる。          // 例: "https://xxxx.execute-api.ap-northeast-1.amazonaws.com/upload-url"（空ならデモモード）
   ASSESS_LOCALE: "ja-JP", // 発音評価の言語
   ASSESS_URL: "",       // 発音評価（Azure）: "https://xxxx.execute-api.ap-northeast-1.amazonaws.com/assess"（空なら発音評価なし）
   LISTEN_IN: ["B","L","F"], // 録音画面に「Listen」ボタンを出すパターン（Aは文字だけの条件なので出さない。F は発音練習）

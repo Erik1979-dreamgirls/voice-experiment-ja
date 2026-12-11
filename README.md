@@ -22,5 +22,8 @@ STEP 3 のあとに開けるようになる（`?test=1` ではいつでも開け
 - Lambda（`upload_url.py`・`assess.py`）のファイル名の規則に F（と、STEP 6・上級3で使っている R・G・H）を足したので、Lambda を更新すること。
 
 ## 録音の保存（AWS）
+今は AWS につないでいない（`CONFIG.API_URL` が空）。録音は端末に残り、画面下の一覧からダウンロードする。ページを閉じたり再読み込みしたりすると一覧が消えるので、その前にダウンロードすること。
+
+つなぐときは：
 英語版と同じ AWS の Lambda（`lambda/`）を使える。`docs/index.html` の `CONFIG.API_URL`（と発音評価を使うなら `ASSESS_URL`）に URL を入れる。Lambda は話者 J1〜J8・JN と、`locale=ja-JP` の発音評価に対応している。S3 の CORS（`aws/s3-cors.json`）に新しいサイトのドメインを足すこと。
 合言葉（TOKEN）や Azure のキーはこのリポジトリに入れない。
