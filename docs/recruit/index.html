@@ -55,6 +55,8 @@ input:focus,select:focus,button:focus-visible{outline:3px solid #9CC3E6;outline-
 .thanks{text-align:center}
 .thanks .big{font-size:44px}
 ul.plain{padding-left:20px;margin:8px 0}
+.pdfs{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.pdfs .btn{min-height:52px}
 footer{color:var(--muted);font-size:13px;text-align:center;padding:24px 0 40px}
 @media (max-width:560px){.two{grid-template-columns:1fr}.choices button{font-size:21px}}
 </style>
@@ -78,6 +80,7 @@ We are looking for learners of Japanese. You will record Japanese words and sent
 <div class="fact"><b>締め切り · Deadline</b><span id="deadline"></span></div>
 </div>
 <a class="btn" href="#apply">応募する · Apply now ↓</a>
+<a class="btn" href="#consent" style="margin-left:8px">📄 参加同意書 · Consent form</a>
 </section>
 
 <section class="card">
@@ -121,6 +124,14 @@ Listen and choose the word you hear: long vowels, small っ, and pitch accent. T
 <a class="btn primary" href="#apply">応募する · Apply now ↓</a>
 </div>
 </div>
+</section>
+
+<!-- ===== 参加同意書（PDF） ===== -->
+<section class="card" id="consent">
+<h2>参加同意書 · Consent form</h2>
+<p class="muted">応募する前に、実験の内容と、あなたの権利（いつでもやめられること、個人情報の扱いなど）が書かれた同意書を読んでください。ボタンを押すと PDF が開きます。<br>
+Before you apply, please read the consent form. It explains the study and your rights (for example, you can stop at any time, and how your personal information is protected). Press a button to open the PDF.</p>
+<div class="pdfs" id="consentLinks"></div>
 </section>
 
 <!-- ===== 応募フォーム ===== -->
@@ -177,7 +188,7 @@ After you send this form, you will get an email with your recording link. If it 
 <div class="hp" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></div>
 <div class="field">
 <label class="check"><input type="checkbox" id="f_agree" required>
-<span>書いた情報と録音は、この研究のためだけに使われることに同意します。<br><span class="muted">I agree that my information and recordings will be used only for this study.</span></span></label>
+<span><a href="#consent">参加同意書</a>を読み、書いた情報と録音がこの研究のためだけに使われることに同意します。<br><span class="muted">I have read the <a href="#consent">consent form</a> and agree that my information and recordings will be used only for this study.</span></span></label>
 </div>
 <p class="err" id="formErr" role="alert"></p>
 <button type="submit" class="primary" id="sendBtn" style="width:100%">送信する · Send</button>
@@ -200,8 +211,18 @@ After you send this form, you will get an email with your recording link. If it 
 const CONFIG = {
   APPLY_URL: "",                      // Google Apps Script のウェブアプリの URL（https://script.google.com/macros/s/…/exec）。README の手順で作る
   DEADLINE: "2027年1月31日（遅くとも3月31日）· January 31, 2027 (March 31 at the latest)",
-  MEDIA_BASE: "../media/audio/"       // 例の音声 ex-<id>.wav（または .mp3）を置くと、読み上げの代わりにそれを流す
+  MEDIA_BASE: "../media/audio/",      // 例の音声 ex-<id>.wav（または .mp3）を置くと、読み上げの代わりにそれを流す
+  /* 参加同意書の PDF。consent フォルダに PDF を置いて、ここに1行足すとボタンが増える */
+  CONSENT: [
+    { label: "English / हिन्दी (Hindi)", file: "consent/consent-en-hi.pdf" }
+  ]
 };
+for (const c of CONFIG.CONSENT) {
+  const a = document.createElement("a");
+  a.className = "btn primary"; a.href = c.file; a.target = "_blank"; a.rel = "noopener";
+  a.textContent = "📄 同意書を読む · Read (" + c.label + ")";
+  document.getElementById("consentLinks").appendChild(a);
+}
 document.getElementById("deadline").textContent = CONFIG.DEADLINE;
 
 /* ===== 例の10問：STEP 3 と同じ型（2択）。本番の STEP 3・発音練習とは別の語 =====

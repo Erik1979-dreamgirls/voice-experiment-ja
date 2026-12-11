@@ -32,6 +32,7 @@ STEP 3 のあとに開けるようになる（`?test=1` ではいつでも開け
 募集ページ：https://erik1979-dreamgirls.github.io/voice-experiment-ja/recruit/ （`docs/recruit/index.html`）
 - 研究の説明、締め切り、音声知覚実験の例10問（長短・促音・アクセントの2択。本番の STEP 3・発音練習とは別の語）、応募フォームがある。
 - 例の音声は、`docs/media/audio/ex-<id>.wav`（例：`ex-chiizu.wav`）を置くとそれを流す。ないときはブラウザの読み上げ（端末によって声やアクセントが違う）なので、日本語母語話者の録音に置き換えるのがよい。id はページの `EXAMPLES` にある。
+- 参加同意書の PDF は `docs/recruit/consent/` に置く。ページの `CONFIG.CONSENT` に1行足すと、ほかの言語のボタンが増える（例：`{ label: "日本語", file: "consent/consent-ja.pdf" }`）。
 - フォーム（氏名・学年・年齢・性別・学習年数・母語・メール）は Google Apps Script（`apps-script/apply.gs`）に送られる。スクリプトは Google スプレッドシートに1行記録し、番号（J1、J2、…）を付けて、録音ページのリンク（`?s=J1`）をメールで送る。同じメールで2回応募されたら、同じリンクを送り直す。
 
 ### Apps Script の準備（最初に1回）
