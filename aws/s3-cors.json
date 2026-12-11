@@ -1,7 +1,7 @@
 [
   {
-    "AllowedOrigins": ["https://YOUR-SITE-DOMAIN"],
-    "AllowedMethods": ["PUT"],
+    "AllowedOrigins": ["https://erik1979-dreamgirls.github.io"],
+    "AllowedMethods": ["PUT", "GET"],
     "AllowedHeaders": ["Content-Type"],
     "MaxAgeSeconds": 3000
   }
