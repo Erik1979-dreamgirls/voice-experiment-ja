@@ -22,7 +22,7 @@ TOKEN = os.environ["TOKEN"]
 SPEAKERS = {"S1", "S2", "S3", "S4", "N1"}  # N1 = ネイティブ見本
 SPEAKERS |= {f"J{i}" for i in range(1, 9)} | {"JN"}  # 日本語版：学習者 J1〜J8、日本語の見本 JN
 # 資料の形式「実験番号 + 録音パターン - 単語」例：1A-stop、1B-must-have-bought
-NAME = re.compile(r"^[0-9]{1,3}[ABCDELNS]-[a-z0-9]+(-[a-z0-9]+){0,7}$")  # 例：1A-stop、2B-must-have-bought、1S-s01
+NAME = re.compile(r"^[0-9]{1,3}[ABCDEFGHLNRS]-[a-z0-9]+(-[a-z0-9]+){0,7}$")  # 例：1A-stop、2B-must-have-bought、1S-s01、11F-kitte-a1（発音練習）。R・G・H は STEP 6 と上級3
 # JSON：知覚実験の結果（例：1P-ar）、アンケート（例：1Q-survey）、録音ごとの記録（例：1M-stop-c）
 NAME_JSON = re.compile(r"^[0-9]{1,3}[PQM]-[a-z0-9]+(-[a-z0-9]+){0,8}$")
 JSON_FOLDER = {"P": "perception", "Q": "survey", "M": "meta"}

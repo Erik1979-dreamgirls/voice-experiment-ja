@@ -1,0 +1,480 @@
+diff --git a/README.md b/README.md
+index 5d84422..526325d 100644
+--- a/README.md
++++ b/README.md
+@@ -11,7 +11,15 @@
+ Mac で `bash tools/make_native_mac_ja.sh` を実行すると、Kyoko の声で `docs/media/audio/` に71ファイルができる。日本語母語話者の録音（`?s=JN`）ができたら、同じ名前で置き換える。
+ 
+ ## 項目（1人あたり）
+-STEP 1 単語84（母音10・子音20・特殊拍6・アクセント6 × 文字/音声）、STEP 2 アニメーション30（促音・長母音・撥音10語 × C/D/E）、STEP 3 知覚26問（長短・促音・アクセント）、STEP 4 音声のみ27、STEP 5 句と文18、アンケート17問。
++STEP 1 単語84（母音10・子音20・特殊拍6・アクセント6 × 文字/音声）、STEP 2 アニメーション30（促音・長母音・撥音10語 × C/D/E）、STEP 3 知覚26問（長短・促音・アクセント）、STEP 3+ 発音練習16語（アドバイスつき）、STEP 4 音声のみ27、STEP 5 句と文18、アンケート17問。
++
++## STEP 3+ 発音練習（アドバイスつき）
++STEP 3 のあとに開けるようになる（`?test=1` ではいつでも開ける）。全員同じ16語（長短4・促音6・アクセント6）を「見本を聞く → 録音 → アドバイス → やり直し」で練習する。1語3回まで、毎回の録音を `11F-yuki-a1.wav`、`-a2`、`-a3` として保存し、測った値は `11M-yuki-f-1.json` に保存する。
++- 判定は端末の中で行う。長短＝いちばん長い母音がほかの母音の何倍か、促音＝語の中の無音が1拍の何倍か、アクセント＝1拍目から2拍目への声の高さの変化（半音）。
++- `media/audio/<id>.wav` に見本があれば見本の値と比べ、なければ `PRAC` の目安と比べる。見本の16語はネイティブ見本（`?s=JN`）の項目に入っている。
++- `PRAC` の目安は仮の値。母語話者の録音が集まったら調整すること。
++- `ASSESS_URL` を入れると、Azure の発音スコアも同じ画面に出る（試行ごとに `scores/<話者>/11F-yuki-a1.json`）。
++- Lambda（`upload_url.py`・`assess.py`）のファイル名の規則に F（と、STEP 6・上級3で使っている R・G・H）を足したので、Lambda を更新すること。
+ 
+ ## 録音の保存（AWS）
+ 英語版と同じ AWS の Lambda（`lambda/`）を使える。`docs/index.html` の `CONFIG.API_URL`（と発音評価を使うなら `ASSESS_URL`）に URL を入れる。Lambda は話者 J1〜J8・JN と、`locale=ja-JP` の発音評価に対応している。S3 の CORS（`aws/s3-cors.json`）に新しいサイトのドメインを足すこと。
+diff --git a/docs/index.html b/docs/index.html
+index f998577..0a3d1e4 100644
+--- a/docs/index.html
++++ b/docs/index.html
+@@ -158,6 +158,17 @@ fieldset.q label{display:flex;align-items:center;gap:8px;min-height:40px}
+ <ul id="pronWords"></ul>
+ </div>
+ </div>
++<div id="pracBox" class="fb" hidden aria-live="polite">
++<div id="pracMark" class="score"></div>
++<div style="flex:1;min-width:0">
++<span class="muted">Pronunciation advice · 発音のアドバイス</span><br>
++<b id="pracTitle"></b>
++<p id="pracTitleJa" style="margin:2px 0 0"></p>
++<div id="pracViz" style="margin-top:10px"></div>
++<p id="pracMeasure" class="muted" style="margin:4px 0 0"></p>
++<p id="pracTries" class="muted" style="margin:4px 0 0"></p>
++</div>
++</div>
+ <div class="row between" style="margin-top:12px">
+ <button id="prevBtn" type="button">← Back</button>
+ <button id="nextBtn" class="primary" type="button" disabled>Save &amp; next →</button>
+@@ -308,7 +319,7 @@ const CONFIG = {
+   API_URL: "https://0tsvjuvenf.execute-api.ap-northeast-1.amazonaws.com/upload-url",          // 例: "https://xxxx.execute-api.ap-northeast-1.amazonaws.com/upload-url"（空ならデモモード）
+   ASSESS_LOCALE: "ja-JP", // 発音評価の言語
+   ASSESS_URL: "",       // 発音評価（Azure）: "https://xxxx.execute-api.ap-northeast-1.amazonaws.com/assess"（空なら発音評価なし）
+-  LISTEN_IN: ["B","L"], // 録音画面に「Listen」ボタンを出すパターン（Aは文字だけの条件なので出さない）
++  LISTEN_IN: ["B","L","F"], // 録音画面に「Listen」ボタンを出すパターン（Aは文字だけの条件なので出さない。F は発音練習）
+   VOICE_LANG: "ja-JP",  // 見本音声ファイルがないときの読み上げ（日本語）
+   MEDIA_BASE: "media/", // 見本音声 media/audio/<word>.mp3、調音動画 media/articulation/<cluster>.mp4
+   STEP2_SHUFFLE: true   // STEP 2 の C・D・E を話者ごとにシャッフル（プライミングの順番の偏りを防ぐ）
+@@ -335,7 +346,8 @@ const PATTERNS = {
+   S: { name: "Sentence", ja: "文を読んで録音", say: "Read the sentence aloud at a natural speed. 自然な速さで読んでください。" },
+   R: { name: "Pattern R · English spelling", ja: "英語のつづりから外来語で言う", say: "Say this word in Japanese, as a loanword (カタカナ語). 日本語の外来語として言ってください。" },
+   H: { name: "Pattern H · Situation", ja: "場面に合わせて言う", say: "Read the situation and say what you would say, politely, in Japanese. 場面を読んで、ていねいな日本語で言ってください。" },
+-  G: { name: "Pattern G · Picture", ja: "絵を見て言う", say: "Look at the picture and say what it is in Japanese. 絵を見て、日本語で言ってください。" }
++  G: { name: "Pattern G · Picture", ja: "絵を見て言う", say: "Look at the picture and say what it is in Japanese. 絵を見て、日本語で言ってください。" },
++  F: { name: "Practice · Feedback", ja: "発音練習（アドバイスつき）", say: "Listen, say the word, read the advice, and try again. 聞いて、言って、アドバイスを読んで、もう一度。" }
+ };
+ 
+ /* ===== 日本語版の録音語彙（案） =====
+@@ -507,6 +519,30 @@ const STEP_LISTS = {
+   8: [...mk(8, "A", KEIGO), ...mk(8, "B", KEIGO), ...sentItems(8, KEIGO_SENT)],                                                            // Advanced 2：丁寧語・敬語
+   9: [...sentItems(9, BIZ_SENT), ...mk(9, "L", BIZ_SENT.map(([id, word, say, target]) => J(id + "-l", word, say, target, { media: id }))), ...mk(9, "H", BIZ_SITUATIONS)]   // Advanced 3：ビジネス日本語
+ };
++/* STEP 3+ 発音練習（アドバイスつき）：全員同じ16語。STEP 3 と同じ3つの型（長短・促音・アクセント）を、対で続けて練習する。
++   id は STEP 1・STEP 3 と同じなので、日本語母語話者の見本（?s=JN）を media/audio/<id>.wav に置くと、自動で見本と比べる。
++   focus = 判定の種類、mora = 拍の数、beats = 拍の区切り（アドバイスに出す）、pair = 間違えると聞こえてしまう語 */
++const PR = (id, word, say, focus, mora, beats, pair, target) => J(id, word, say, target, { focus, mora, beats, pair });
++const PRACTICE_WORDS = [   // 測りやすい語を選んだ：長母音・促音の前後がはっきりした子音、アクセントの語は母音が無声化しにくいもの
++  PR("yuki", "ゆき", "雪", "short", 2, "ゆ・き", "ゆうき", "short vowel · 短い母音"),
++  PR("yuuki", "ゆうき", "勇気", "long", 3, "ゆ・う・き", "ゆき", "long vowel · 長い母音"),
++  PR("sato", "さと", "里", "short", 2, "さ・と", "さとう", "short vowel · 短い母音"),
++  PR("satou", "さとう", "砂糖", "long", 3, "さ・と・う", "さと", "long vowel · 長い母音"),
++  PR("mate", "まて", "待て", "nogem", 2, "ま・て", "まって", "no っ · 促音なし"),
++  PR("matte", "まって", "待って", "gem", 3, "ま・っ・て", "まて", "small っ · 促音"),
++  PR("saka", "さか", "坂", "nogem", 2, "さ・か", "さっか", "no っ · 促音なし"),
++  PR("sakka", "さっか", "作家", "gem", 3, "さ・っ・か", "さか", "small っ · 促音"),
++  PR("oto", "おと", "音", "nogem", 2, "お・と", "おっと", "no っ · 促音なし"),
++  PR("otto", "おっと", "夫", "gem", 3, "お・っ・と", "おと", "small っ · 促音"),
++  PR("ame-hl", "あめ（雨）", "雨", "HL", 2, "あ↘め（高・低）", "あめ（飴）", "pitch accent HL · rain"),
++  PR("ame-lh", "あめ（飴）", "飴", "LH", 2, "あ↗め（低・高）", "あめ（雨）", "pitch accent LH · candy"),
++  PR("ima-hl", "いま（今）", "今", "HL", 2, "い↘ま（高・低）", "いま（居間）", "pitch accent HL · now"),
++  PR("ima-lh", "いま（居間）", "居間", "LH", 2, "い↗ま（低・高）", "いま（今）", "pitch accent LH · living room"),
++  PR("kami-hl", "かみ（神）", "神", "HL", 2, "か↘み（高・低）", "かみ（紙）", "pitch accent HL · god"),
++  PR("kami-lh", "かみ（紙）", "紙", "LH", 2, "か↗み（低・高）", "かみ（神）", "pitch accent LH · paper")
++];
++STEP_LISTS[10] = mk(10, "F", PRACTICE_WORDS);   // 発音練習（STEP 3 と 4 の間に表示。番号 10 は内部用で、ファイル名は 11F-kitte-a1 など）
++const REC_STEPS = [1, 2, 10, 4, 5, 6, 7, 8, 9]; // 録音する STEP（ホームの合計・進み具合に使う）
+ const TRIALS = STEP_LISTS[1];
+ /* STEP 3 知覚実験：長短・促音・アクセント（2択） */
+ const PERC_ITEMS = {
+@@ -523,7 +559,7 @@ const PERC_PAIRS = {
+   accent: [["ame-hl","ame-lh"],["hashi-hl","hashi-lh"],["kaki-hl","kaki-lh"]]                            // アクセント
+ };
+ /* ネイティブ見本：各語を1回ずつ（?s=JN で開く） */
+-const NATIVE_TRIALS = [...STEP1_WORDS, ...PRIME_WORDS, ...PAIR_LISTEN, ...MODALS, ...COMPOUNDS, ...COMPOUND_PARTS, ...LOAN_KANA, ...MORA_WORDS, ...KEIGO,
++const NATIVE_TRIALS = [...STEP1_WORDS, ...PRIME_WORDS, ...PAIR_LISTEN, ...PRACTICE_WORDS, ...MODALS, ...COMPOUNDS, ...COMPOUND_PARTS, ...LOAN_KANA, ...MORA_WORDS, ...KEIGO,
+   ...[...MORA_SENT, ...KEIGO_SENT, ...BIZ_SENT].map(([id, word, say, target]) => J(id, word, say, target)),
+   ...Object.entries(PERC_ITEMS).map(([id, [word, say]]) => J(id, word, say, "listening test")),
+   ...SENTENCES.map(([id, word, say, target]) => J(id, word, say, target))]
+@@ -633,15 +669,16 @@ const blobToB64 = b => new Promise((ok, ng) => {
+   const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1]); r.onerror = ng; r.readAsDataURL(b);
+ });
+ let attempt = 0;
+-async function assessPron(t, wav16){
++async function assessPron(t, wav16, name){
+   const my = ++attempt;
+   $("pronBox").hidden = false; $("pronScore").className = "score"; $("pronScore").textContent = "…";
+   $("pronTitle").textContent = "Checking pronunciation…"; $("pronDims").textContent = ""; $("pronWords").textContent = "";
+   try {
+     const r = await fetch(CONFIG.ASSESS_URL, { method: "POST", headers: { "Content-Type": "application/json" },
+-      body: JSON.stringify({ speaker: speaker.code, token: TOKEN, filename: fileName(speaker, t), text: t.say || t.word, locale: CONFIG.ASSESS_LOCALE, audio: await blobToB64(wav16) }) });
++      body: JSON.stringify({ speaker: speaker.code, token: TOKEN, filename: name || fileName(speaker, t), text: t.say || t.word, locale: CONFIG.ASSESS_LOCALE, audio: await blobToB64(wav16) }) });
+     if (!r.ok) throw new Error("server " + r.status);
+     const res = await r.json();
++    if (name && res.status === "Success") pronByName[name] = res.pron;
+     if (my !== attempt) return;
+     showPron(res);
+   } catch (e) {
+@@ -679,12 +716,215 @@ function showFeedback(r){
+   $("feedback").hidden = false;
+   $("fbScore").className = "score " + r.level;
+   $("fbScore").innerHTML = `${r.score}<small>/ 100</small>`;
+-  $("fbTitle").textContent = r.level === "good" ? "Good recording. Play it once, then save."
++  $("fbTitle").textContent = r.level === "good" ? (prac ? "Good recording. Each try is saved automatically." : "Good recording. Play it once, then save.")
+     : r.level === "check" ? "Usable, but it could be better." : "Please record this item again.";
+   const ul = $("fbList"); ul.textContent = "";
+   for (const t of r.issues) { const li = document.createElement("li"); li.textContent = t; ul.appendChild(li); }
+ }
+ 
++function stepLabel(k){ return k === 10 ? "STEP 3+" : k >= 7 ? "Advanced " + (k - 6) : "STEP " + k; }
++
++/* ===== STEP 3+ 発音練習：端末内で「見本」または「目標」と比べてアドバイスを出す =====
++   長短：いちばん長い母音の長さ ÷ 語の中のほかの母音の長さ（何倍か）
++   促音：語の途中のいちばん長い無音（閉鎖）の長さ ÷ 1拍の平均の長さ
++   アクセント：声の高さ（基本周波数）の前半と後半の差（半音）
++   見本音声 media/audio/<id>.wav（または .mp3）があれば、見本の値を目標にする。なければ下の目安を使う。
++   目安は仮の値。日本語母語話者の録音が集まったら、その値を見て調整すること。 */
++const PRAC = {
++  LONG_MIN: 1.6,      // 長い母音：ほかの母音の 1.6 倍以上
++  SHORT_MAX: 1.4,     // 短い母音：1.4 倍以下
++  GEM_MIN: 0.65,      // 促音あり：無音が 1拍の平均の 0.65 倍以上
++  NOGEM_MAX: 0.5,     // 促音なし：0.5 倍以下
++  HL_MIN_DROP: 2.0,   // 高・低：前半から後半へ 2 半音以上下がる
++  LH_MAX_DROP: 0.0,   // 低・高：下がらない（同じか上がる）
++  MODEL_RATIO: 0.8,   // 見本があるとき：見本の値の 8 割に届けばよい（短い母音・促音なしは 1.25 倍まで）
++  MAX_TRIES: 3        // 1語につき何回まで練習するか
++};
++const median = a => { if (!a.length) return null; const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
++function flatten(parts){ const n = parts.reduce((a, p) => a + p.length, 0), all = new Float32Array(n); let o = 0; for (const p of parts) { all.set(p, o); o += p.length; } return all; }
++function featurize(x, rate){
++  const k = Math.max(1, Math.floor(rate / 8000)), sr = rate / k, n = Math.floor(x.length / k), y = new Float32Array(n);
++  for (let i = 0; i < n; i++) { let a = 0; for (let j = 0; j < k; j++) a += x[i * k + j]; y[i] = a / k; }   // 約 8kHz に間引く
++  const hop = Math.round(sr * 0.01), win = Math.round(sr * 0.04), minLag = Math.floor(sr / 400), maxLag = Math.ceil(sr / 70);
++  const db = v => 20 * Math.log10(Math.max(v, 1e-6)), E = [], F0 = [];
++  for (let s = 0; s + Math.max(win, hop + maxLag) <= n; s += hop) {
++    let e = 0; for (let i = s; i < s + hop; i++) e += y[i] * y[i];
++    E.push(db(Math.sqrt(e / hop)));
++    /* 正規化した自己相関で声の高さを推定（最大値の 9 割以上の最初の山を採る：オクターブ誤りを減らす） */
++    const c = new Float32Array(maxLag + 2); let best = 0;
++    for (let L = minLag; L <= maxLag + 1; L++) {
++      let r = 0, a = 0, b = 0;
++      for (let i = s; i < s + win; i++) { r += y[i] * y[i + L]; a += y[i] * y[i]; b += y[i + L] * y[i + L]; }
++      c[L] = a > 0 && b > 0 ? r / Math.sqrt(a * b) : 0; if (L <= maxLag && c[L] > best) best = c[L];
++    }
++    let lag = 0;
++    for (let L = minLag + 1; L <= maxLag; L++) if (c[L] >= 0.9 * best && c[L] >= c[L - 1] && c[L] >= c[L + 1]) { lag = L; break; }
++    F0.push(best > 0.55 && lag ? sr / lag : 0);
++  }
++  if (!E.length) return null;
++  const peak = Math.max(...E), floor = [...E].sort((a, b) => a - b)[Math.floor(E.length * 0.1)];
++  const thr = Math.max(floor + 10, peak - 28), sp = E.map(v => v > thr);
++  const first = sp.indexOf(true), last = sp.lastIndexOf(true);
++  if (first < 0 || peak - floor < 15) return null;
++  let gapMax = 0, run = 0, vowelMax = 0, vr = 0; const runs = [];
++  for (let i = first; i <= last + 1; i++) {
++    if (i <= last) { run = sp[i] ? 0 : run + 1; if (run > gapMax) gapMax = run; }
++    const vowel = i <= last && sp[i] && F0[i] > 0 && E[i] > peak - 15;   // 母音らしい：声帯が振動していて、十分大きい
++    if (vowel) { vr++; if (vr > vowelMax) vowelMax = vr; } else { if (vr >= 4) runs.push(vr * 10); vr = 0; }
++  }
++  const span = Math.max(1, last - first), raw = [];
++  for (let i = first; i <= last; i++) if (F0[i] > 0 && E[i] > peak - 22) raw.push({ t: (i - first) / span, f: F0[i] });
++  let pitch = [], drop = null;
++  if (raw.length >= 6) {
++    const ref = median(raw.map(p => p.f));
++    pitch = raw.map(p => ({ t: p.t, st: 12 * Math.log2(p.f / ref) })).filter(p => Math.abs(p.st) < 8);
++    pitch = pitch.map((p, i, a) => ({ t: p.t, st: median(a.slice(Math.max(0, i - 1), i + 2).map(q => q.st)) }));   // 3点の中央値でならす
++    if (pitch.length >= 6) {
++      const t0 = pitch[0].t, t1 = pitch[pitch.length - 1].t, w = t1 - t0, mid = (t0 + t1) / 2;
++      const A = pitch.filter(p => p.t >= t0 + 0.1 * w && p.t < mid).map(p => p.st), B = pitch.filter(p => p.t >= mid && p.t <= t1 - 0.1 * w).map(p => p.st);
++      if (A.length >= 3 && B.length >= 3) drop = median(A) - median(B);
++    }
++  }
++  return { dur: (last - first + 1) * 10, gapMs: gapMax * 10, vowelMs: vowelMax * 10, runs, drop, pitch };
++}
++const modelCache = {};
++async function modelFeatures(t){
++  const id = t.media || t.id;
++  if (id in modelCache) return modelCache[id];
++  let out = null;
++  for (const ext of ["wav", "mp3"]) {
++    try {
++      const r = await fetch(CONFIG.MEDIA_BASE + "audio/" + id + "." + ext); if (!r.ok) continue;
++      const ac = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 1, 44100);
++      const ab = await ac.decodeAudioData(await r.arrayBuffer());
++      out = featurize(ab.getChannelData(0), ab.sampleRate); if (out) break;
++    } catch (e) {}
++  }
++  return (modelCache[id] = out);
++}
++const r2 = v => v == null ? null : Math.round(v * 100) / 100;
++function judgePractice(t, f, m){
++  if (!f || f.dur < 150) return { ok: false, unclear: true };
++  const beat = f.dur / t.mora, mb = m ? m.dur / t.mora : null, R = PRAC.MODEL_RATIO;
++  if (t.focus === "long" || t.focus === "short") {
++    /* いちばん長い母音 ÷ ほかの母音（中央値）。母音が1つしか取れないときは 1拍の平均と比べる */
++    const ratio = (g, b) => { const r = [...g.runs].sort((x, y) => y - x); return r.length >= 2 ? r[0] / median(r.slice(1)) : g.vowelMs / b; };
++    const v = ratio(f, beat), mv = m ? ratio(m, mb) : null;
++    const [lo, hi] = t.focus === "long" ? [mv ? mv * R : PRAC.LONG_MIN, 3] : [0, mv ? mv * 1.25 : PRAC.SHORT_MAX];
++    return { kind: "length", value: v, model: mv, lo, hi, ok: v >= lo && v <= hi };
++  }
++  if (t.focus === "gem" || t.focus === "nogem") {
++    const v = f.gapMs / beat, mv = m ? m.gapMs / mb : null;
++    const [lo, hi] = t.focus === "gem" ? [mv ? mv * R : PRAC.GEM_MIN, 3] : [0, mv ? Math.max(mv * 1.25, 0.25) : PRAC.NOGEM_MAX];
++    return { kind: "gem", value: v, model: mv, lo, hi, ok: v >= lo && v <= hi };
++  }
++  if (f.drop == null) return { ok: false, unclear: true, pitch: true };
++  const md = m && m.drop != null ? m.drop : null;
++  const ok = t.focus === "HL" ? f.drop >= (md != null && md > 0 ? Math.min(PRAC.HL_MIN_DROP, md * 0.5) : PRAC.HL_MIN_DROP) : f.drop <= PRAC.LH_MAX_DROP;
++  return { kind: "pitch", value: f.drop, model: md, ok };
++}
++function practiceAdvice(t, j){
++  if (j.unclear) return j.pitch
++    ? ["We could not hear the pitch clearly. Say the word again, a little louder and not too short.", "声の高さがうまく測れませんでした。もう少し大きな声で、短くなりすぎないように言ってください。"]
++    : ["We could not measure this clearly. Say the word again, a little louder and closer to the phone.", "うまく測れませんでした。もう少し大きな声で、もう一度言ってください。"];
++  if (j.ok) return [`Good! This sounds like ${t.word}.`, `よくできました。「${t.word}」に聞こえます。`];
++  return {
++    long: [`The long vowel is too short, so it may sound like ${t.pair}. Hold it for two beats: ${t.beats}.`, `のばす音が短くて「${t.pair}」に聞こえるかもしれません。2拍分のばしましょう：${t.beats}`],
++    short: [`The vowel is too long, so it may sound like ${t.pair}. Keep it short: ${t.beats}.`, `母音が長すぎて「${t.pair}」に聞こえるかもしれません。短く言いましょう：${t.beats}`],
++    gem: [`The pause at っ is too short, so it may sound like ${t.pair}. Stop for one full beat before the next sound: ${t.beats}.`, `「っ」が短くて「${t.pair}」に聞こえるかもしれません。次の音の前で1拍分止めましょう：${t.beats}`],
++    nogem: [`There is a pause in the middle, so it may sound like ${t.pair}. Say it smoothly without stopping: ${t.beats}.`, `途中で止まっていて「${t.pair}」に聞こえるかもしれません。止まらずに言いましょう：${t.beats}`],
++    HL: [`Start high and go down on the second beat: ${t.beats}. Otherwise it may sound like ${t.pair}.`, `高く始めて、2拍目で下げましょう：${t.beats}。そうしないと「${t.pair}」に聞こえます。`],
++    LH: [`Start low and go up on the second beat: ${t.beats}. Otherwise it may sound like ${t.pair}.`, `低く始めて、2拍目で上げましょう：${t.beats}。そうしないと「${t.pair}」に聞こえます。`]
++  }[t.focus];
++}
++/* 図：長さは「拍」のものさし、アクセントは声の高さの線（あなた＝青、見本＝灰色の点線） */
++function gaugeSVG(j){
++  const W = 360, x = b => 24 + Math.max(0, Math.min(3, b)) / 3 * 270;
++  let s = `<svg viewBox="0 0 ${W} 78" width="100%" style="max-width:${W}px" role="img" aria-label="Your value ${r2(j.value)}">`;
++  s += `<rect x="24" y="26" width="270" height="14" rx="7" fill="#EEECE5"/><rect x="${x(j.lo)}" y="26" width="${Math.max(4, x(j.hi) - x(j.lo))}" height="14" rx="7" fill="#BFE3C8"/>`;
++  for (const b of [0, 1, 2, 3]) s += `<text x="${x(b)}" y="56" font-size="11" text-anchor="middle" fill="#555C6B">${b}</text>`;
++  s += j.kind === "length" ? `<text x="302" y="37" font-size="11" fill="#555C6B">× other</text><text x="302" y="51" font-size="11" fill="#555C6B">vowel 倍</text>` : `<text x="302" y="37" font-size="11" fill="#555C6B">beats</text><text x="302" y="51" font-size="11" fill="#555C6B">拍</text>`;
++  if (j.model != null) s += `<path d="M${x(j.model)} 22 V44" stroke="#777" stroke-width="2" stroke-dasharray="3 2"/><text x="${x(j.model)}" y="72" font-size="11" text-anchor="middle" fill="#555C6B">model 見本</text>`;
++  s += `<circle cx="${x(j.value)}" cy="33" r="8" fill="#1F5F8B"/><text x="${x(j.value)}" y="15" font-size="11" font-weight="700" text-anchor="middle" fill="#1F5F8B">you あなた</text>`;
++  return s + `</svg><p class="muted" style="margin:0;font-size:12px">Green = target zone · 緑のところが目標</p>`;
++}
++function pitchSVG(f, m, focus){
++  const W = 340, H = 150, X = t => 30 + t * 290, Y = st => 75 - Math.max(-7, Math.min(7, st)) * 9;
++  const hi = focus === "HL" ? [0, 0.5] : [0.5, 1];   // 高く言うところ
++  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px" role="img" aria-label="Pitch of your voice">`;
++  s += `<rect x="${X(hi[0])}" y="12" width="145" height="58" fill="#E7EFF6"/><rect x="${X(1 - hi[1])}" y="80" width="145" height="58" fill="#E7EFF6"/>`;
++  s += `<text x="${X(hi[0]) + 72}" y="28" font-size="12" text-anchor="middle" fill="#163F5C">High 高</text><text x="${X(1 - hi[1]) + 72}" y="132" font-size="12" text-anchor="middle" fill="#163F5C">Low 低</text>`;
++  s += `<path d="M30 140 H320 M175 12 V140" stroke="#DEDBD2" stroke-width="1"/>`;
++  const line = (pts, style) => { let d = "", prev = null; for (const p of pts) { d += (prev && p.t - prev.t < 0.08 ? "L" : "M") + X(p.t).toFixed(1) + " " + Y(p.st).toFixed(1) + " "; prev = p; } return d ? `<path d="${d}" fill="none" ${style}/>` : ""; };
++  if (m && m.pitch.length) s += line(m.pitch, 'stroke="#888" stroke-width="2.5" stroke-dasharray="5 3"');
++  s += line(f.pitch, 'stroke="#1F5F8B" stroke-width="3.5" stroke-linecap="round"');
++  return s + `</svg><p class="muted" style="margin:0;font-size:12px">Blue = your voice · 青＝あなたの声${m && m.pitch.length ? "　Dotted = model · 点線＝見本" : ""}</p>`;
++}
++let prac = null, pracSeq = 0;
++const pronByName = {};
++function pracName(t, no){ return `${fileName(speaker, t)}-a${no}`; }
++function pracNextNo(){ return prac.startNo + prac.tries.length; }
++function showPracTries(){
++  $("pracTries").textContent = prac.tries.length ? "Your tries · これまで: " + prac.tries.map(x => `${x.no} ${x.ok ? "✓" : "✗"}`).join("  →  ") : "";
++}
++async function practiceAfterRec(parts, rate){
++  const t = TR[idx], seq = ++pracSeq, q = lastResult;
++  if (q.level === "retake") {
++    $("pracBox").hidden = true;
++    $("status").textContent = "The recording was not clear, so this try was not counted. Please record again. 録音がはっきりしないので、もう一度録音してください。";
++    return;
++  }
++  $("recBtn").disabled = true; $("status").textContent = "Checking… 確認しています…";
++  const f = featurize(flatten(parts), rate), m = await modelFeatures(t);
++  if (seq !== pracSeq) return;
++  const j = judgePractice(t, f, m), no = pracNextNo(), name = pracName(t, no);
++  if (!j.unclear) {   // 測れなかった録音は数えない（保存もしない）
++    try { await save(name); }
++    catch (e) { if (seq === pracSeq) { $("status").textContent = "Could not save this try (" + e.message + "). Please record again."; $("recBtn").disabled = false; $("nextBtn").disabled = !prac.tries.length; } return; }
++    if (seq !== pracSeq) return;
++    prac.tries.push({ no, file: name + ".wav", ok: j.ok, measure: j.kind, value: r2(j.value), model: r2(j.model), target_lo: r2(j.lo), target_hi: r2(j.hi),
++      dur_ms: f.dur, vowel_ms: f.vowelMs, gap_ms: f.gapMs, drop_st: r2(f.drop), quality: q.score, model_used: !!m, at: new Date().toISOString() });
++  }
++  const [en, ja] = practiceAdvice(t, j);
++  $("pracBox").hidden = false;
++  $("pracMark").className = "score " + (j.unclear ? "retake" : j.ok ? "good" : "check");
++  $("pracMark").textContent = j.unclear ? "?" : j.ok ? "✓" : "✗";
++  $("pracTitle").textContent = en; $("pracTitleJa").textContent = ja;
++  $("pracViz").innerHTML = j.unclear ? "" : j.kind === "pitch" ? pitchSVG(f, m, t.focus) : gaugeSVG(j);
++  const by = m ? "Compared with the model voice · 見本の声と比べました" : "Compared with the standard target · 目安と比べました（見本の声はまだありません）";
++  $("pracMeasure").textContent = j.unclear ? "" : (j.kind === "length" ? `Longest vowel: ${r2(j.value)} × the other vowel · いちばん長い母音はほかの母音の ${r2(j.value)} 倍`
++    : j.kind === "gem" ? `Pause in the word: ${r2(j.value)} beats · 語の中の無音：${r2(j.value)}拍`
++    : `Pitch from beat 1 to beat 2: ${j.value > 0 ? "down" : "up"} ${Math.abs(r2(j.value))} semitones · 1拍目から2拍目へ ${Math.abs(r2(j.value))} 半音${j.value > 0 ? "下がりました" : "上がりました"}`) + " · " + by;
++  showPracTries();
++  const left = PRAC.MAX_TRIES - prac.tries.length;
++  $("nextBtn").disabled = prac.tries.length === 0;
++  $("recBtn").disabled = left <= 0;
++  $("recBtn").textContent = left > 0 ? `↻ Try again (${pracNextNo()} / ${prac.startNo + PRAC.MAX_TRIES - 1})` : "No more tries";
++  $("status").textContent = j.unclear ? "Please record again. This try was not counted. もう一度録音してください（今のは数えません）。"
++    : left <= 0 ? "That was your last try for this word. Press Next word. この語の練習は終わりです。「Next word」を押してください。"
++    : j.ok ? `Well done! Press Next word, or try once more (${left} left). 次の語へ進むか、もう一度練習できます（あと${left}回）。`
++    : `Press ♪ Listen, then Record to try again (${left} left). 見本を聞いて、もう一度録音しましょう（あと${left}回）。`;
++}
++async function finishPractice(){
++  const t = TR[idx], name = fileName(speaker, t);
++  if (!prac || !prac.tries.length) return;
++  for (const x of prac.tries) { const p = pronByName[x.file.replace(/\.wav$/, "")]; if (p != null) x.pron = p; }
++  const d = doneSet(speaker); d.add(name); store.set("done_" + speaker.code, [...d]);
++  const res = results(speaker), prev = (res[name] && res[name].practice) || [], all = [...prev, ...prac.tries];
++  const lastQ = lastResult || { score: 0, issues: [], level: "check" };
++  res[name] = { ...lastQ, issues: [], level: all[all.length - 1].ok ? "good" : "check", practice: all, pracNote: all.map(x => `${x.no}${x.ok ? "✓" : "✗"}`).join(" → "),
++    pron: [...all].reverse().find(x => typeof x.pron === "number")?.pron, order: idx + 1 };
++  store.set("res_" + speaker.code, res);
++  if (!DEMO) {
++    const meta = { speaker: speaker.code, exp: speaker.exp, step: "3+", pattern: "F", word: t.word, id: t.id, focus: t.focus, mora: t.mora, target: t.target,
++      thresholds: PRAC, listens: prime.listens, tries: prac.tries, at: new Date().toISOString() };
++    saveJson(`${speaker.exp}M-${t.id}-f-${prac.startNo}`, meta).catch(() => {});
++  }
++  if (backToScores) { renderScores(); return; }
++  const next = TR.findIndex((x, i) => i > idx && !d.has(fileName(speaker, x)));
++  if (next < 0) show("done"); else { idx = next; renderTrial(); }
++}
++
+ /* ===== 話者の選択画面 ===== */
+ function renderStart(){
+   const onlyNative = params.get("s") === "JN" || location.hash === "#native";
+@@ -696,7 +936,7 @@ function renderStart(){
+   $("noLink").hidden = onlyNative || !!me;
+   for (const sp of (onlyNative ? [NATIVE] : me ? [me] : [])) {
+     const box = sp.native ? $("nativeBox") : $("speakers");
+-    const n = sp.native ? countDone(sp, NATIVE_TRIALS) : [1,2,4,5,6,7,8,9].reduce((a, k) => a + countDone(sp, STEP_LISTS[k]), 0);
++    const n = sp.native ? countDone(sp, NATIVE_TRIALS) : REC_STEPS.reduce((a, k) => a + countDone(sp, STEP_LISTS[k]), 0);
+     const wrap = document.createElement("div");
+     wrap.style.cssText = "display:flex;flex-direction:column;gap:8px";
+     const sb = document.createElement("button");
+@@ -709,7 +949,7 @@ function renderStart(){
+     b.children[1].textContent = sp.label;
+     const total = listFor(sp, 1).length;
+     b.children[2].textContent = sp.native ? `${n} / ${total} recorded · model voice` : `Exp. no. ${sp.exp} · tap a STEP below`;
+-    const all = sp.native ? total : [1,2,4,5,6,7,8,9].reduce((a, k) => a + STEP_LISTS[k].length, 0);
++    const all = sp.native ? total : REC_STEPS.reduce((a, k) => a + STEP_LISTS[k].length, 0);
+     b.querySelector("i").style.width = (100 * n / all) + "%";
+     b.onclick = () => { step = 1; startSession(sp); };
+     sb.onclick = () => { step = 1; speaker = sp; renderScores(); };
+@@ -729,6 +969,9 @@ function renderStart(){
+         stepBtn("STEP 1 · Words: text & audio", countDone(sp, STEP_LISTS[1]), STEP_LISTS[1].length, () => { step = 1; startSession(sp); }),
+         stepBtn("STEP 2 · Words: animations", countDone(sp, STEP_LISTS[2]), STEP_LISTS[2].length, () => { step = 2; startSession(sp); }),
+         stepBtn("STEP 3 · Listening test (length, っ, accent)", ps.answers.length, percTrials(sp).length, () => startPerc(sp)),
++        (() => { const percDone = ps.answers.length >= percTrials(sp).length || TEST;   // ?test=1 では STEP 3 の前でも開ける（先生の確認用）
++          const x = stepBtn(percDone ? "STEP 3+ · Pronunciation practice with advice · 発音練習（アドバイスつき）" : "STEP 3+ · Pronunciation practice — after STEP 3 · 発音練習", countDone(sp, STEP_LISTS[10]), STEP_LISTS[10].length, () => { step = 10; startSession(sp); });
++          x.disabled = !percDone; return x; })(),
+         (() => { const percDone = ps.answers.length >= percTrials(sp).length;
+           const x = stepBtn(percDone ? "STEP 4 · Listen only" : "STEP 4 · Listen only — after STEP 3", countDone(sp, STEP_LISTS[4]), STEP_LISTS[4].length, () => { step = 4; startSession(sp); });
+           x.disabled = !percDone; return x; })(),
+@@ -762,11 +1005,11 @@ function renderScores(){
+   TR = listFor(speaker);
+   const sp = speaker, res = results(sp), d = doneSet(sp), filter = $("scoreFilter").value;
+   const scored = TR.map(t => res[fileName(sp, t)]).filter(Boolean);
+-  $("scoresTitle").textContent = sp.native ? `Scores · ${sp.code} (${sp.label})` : `Scores · ${sp.code} (${sp.label}) · STEP ${step}`;
++  $("scoresTitle").textContent = sp.native ? `Scores · ${sp.code} (${sp.label})` : `Scores · ${sp.code} (${sp.label}) · ${stepLabel(step)}`;
+   const ss = $("scoresSteps"); ss.textContent = "";
+-  if (!sp.native) for (const k of [1, 2, 4, 5]) {
++  if (!sp.native) for (const k of [1, 2, 10, 4, 5]) {
+     const x = document.createElement("button"); x.type = "button"; x.className = "small" + (step === k ? " primary" : "");
+-    x.textContent = "STEP " + k; x.onclick = () => { step = k; renderScores(); }; ss.appendChild(x);
++    x.textContent = k === 10 ? "STEP 3+ Practice" : "STEP " + k; x.onclick = () => { step = k; renderScores(); }; ss.appendChild(x);
+   }
+   $("stRec").textContent = `${countDone(sp, TR)} / ${TR.length}`;
+   $("stAvg").textContent = scored.length ? Math.round(scored.reduce((a, r) => a + r.score, 0) / scored.length) : "–";
+@@ -781,7 +1024,7 @@ function renderScores(){
+     if (filter === "todo" && d.has(name)) return;
+     const tr = document.createElement("tr");
+     const heard = r && r.heard ? `Heard: ${r.heard}${r.heardCorrect ? " ✓" : " ✗"}` : "";
+-    const note = r ? [heard, r.issues.length ? r.issues[0] : (r.pronNote || "")].filter(Boolean).join(" · ") : (d.has(name) ? "" : "Not recorded");
++    const note = r ? (r.pracNote ? "Tries: " + r.pracNote : [heard, r.issues.length ? r.issues[0] : (r.pronNote || "")].filter(Boolean).join(" · ")) : (d.has(name) ? "" : "Not recorded");
+     const cells = [String(i + 1), t.p, t.word, r ? String(r.score) : "–", r && typeof r.pron === "number" ? String(r.pron) : "–", r && r.vowelMs ? String(r.vowelMs) : "–", "", note];
+     cells.forEach((c, k) => { const td = document.createElement("td"); if (k === 0 || k === 3 || k === 4 || k === 5) td.className = "n"; td.textContent = c; tr.appendChild(td); });
+     if (r) { const pill = document.createElement("span"); pill.className = "pill " + r.level; pill.textContent = LEVEL[r.level]; tr.children[6].appendChild(pill); }
+@@ -923,17 +1166,19 @@ function renderTrial(){
+   const t = TR[idx], P = PATTERNS[t.p];
+   wav = null; lastResult = null; attempt++; $("feedback").hidden = true; $("pronBox").hidden = true;
+   $("player").hidden = true; $("nextBtn").disabled = true; $("status").textContent = "";
+-  $("recBtn").textContent = "● Record";
++  $("recBtn").textContent = "● Record"; $("recBtn").disabled = false; $("pracBox").hidden = true; pracSeq++;
++  $("nextBtn").innerHTML = t.p === "F" ? "Next word →" : "Save &amp; next →";
++  if (t.p === "F") { const r = results(speaker)[fileName(speaker, t)]; prac = { startNo: ((r && r.practice) || []).length + 1, tries: [] }; } else prac = null;
+   $("progressText").textContent = `${speaker.code} · ${idx + 1} / ${TR.length}`;
+   $("progressBar").style.width = (100 * idx / TR.length) + "%";
+-  $("patternBadge").textContent = `${t.step ? (t.step >= 7 ? "Advanced " + (t.step - 6) : "STEP " + t.step) + " · " : ""}${P.name} · ${P.ja}`;
++  $("patternBadge").textContent = `${t.step ? stepLabel(t.step) + " · " : ""}${P.name} · ${P.ja}`;
+   const hide = t.p === "L" || t.p === "G";
+-  $("fileName").textContent = hide ? `Item ${idx + 1}` : fileName(speaker, t) + ".wav";
++  $("fileName").textContent = hide ? `Item ${idx + 1}` : fileName(speaker, t) + (t.p === "F" ? "-a1, -a2, -a3.wav" : ".wav");
+   $("instruction").textContent = t.scene ? "Look at the picture. You have 30 seconds to plan. Then press Record and describe it in Japanese for up to 45 seconds: the place, the people and what they are doing. 絵を見て、どこで、だれが、何をしているかを日本語で説明してください。" : P.say;
+   $("word").hidden = t.p === "G";
+   $("word").textContent = hide ? "?" : (t.display || t.word);
+   $("word").setAttribute("aria-label", hide ? "Hidden word" : (t.display || t.word));
+-  $("cluster").textContent = t.p === "G" || t.p === "H" ? t.target : hide ? (t.accent ? (t.accent === "US" ? "Copy this speaker exactly (American model)" : "Copy this speaker exactly (British model)") : "Listen and repeat") : t.target;
++  $("cluster").textContent = t.p === "F" ? `${t.beats} · ${t.target}` : t.p === "G" || t.p === "H" ? t.target : hide ? (t.accent ? (t.accent === "US" ? "Copy this speaker exactly (American model)" : "Copy this speaker exactly (British model)") : "Listen and repeat") : t.target;
+   $("heardBox").hidden = true; heardChoice = null;
+   prime = { plays: 0, listens: 0, lastAt: 0, recStartAt: 0 };
+   $("prevBtn").disabled = idx === 0;
+@@ -945,6 +1190,10 @@ function renderTrial(){
+     const n = document.createElement("p"); n.className = "note";
+     n.textContent = "Press ♪ Listen, then press Record and say the word.";
+     stim.append(n);
++  } else if (t.p === "F") {
++    const n = document.createElement("p"); n.className = "note";
++    n.textContent = `1) Press ♪ Listen. 2) Press Record and say the word. 3) Read the advice. 4) Try again: up to ${PRAC.MAX_TRIES} tries. Every try is saved. ①見本を聞く ②録音する ③アドバイスを読む ④もう一度（${PRAC.MAX_TRIES}回まで）。`;
++    stim.append(n);
+   } else if (t.p === "L") {
+     const n = document.createElement("p"); n.className = "note";
+     n.textContent = "You can listen as many times as you like. Then press Record and say it.";
+@@ -976,7 +1225,8 @@ function stopRec(){
+   wav = toWav(chunks, ctx.sampleRate);
+   lastResult = grade(analyze(chunks, ctx.sampleRate));
+   showFeedback(lastResult);
+-  if (CONFIG.ASSESS_URL && lastResult.score >= 40 && !TR[idx].noAssess) assessPron(TR[idx], to16k(chunks, ctx.sampleRate));
++  if (CONFIG.ASSESS_URL && lastResult.score >= 40 && !TR[idx].noAssess) assessPron(TR[idx], to16k(chunks, ctx.sampleRate), prac ? pracName(TR[idx], pracNextNo()) : undefined);
++  if (prac) practiceAfterRec(chunks, ctx.sampleRate);
+   ctx.close();
+   $("player").src = URL.createObjectURL(wav); $("myBtn").hidden = false;
+ }
+@@ -1153,7 +1403,9 @@ $("recBtn").onclick = async () => {
+   } else {
+     stopRec(); recording = false; $("recBtn").textContent = "↻ Record again";
+     const t = TR[idx];
+-    if (t.choices) {
++    if (t.p === "F") {
++      $("nextBtn").disabled = !prac.tries.length;   // 判定と保存は practiceAfterRec が行う
++    } else if (t.choices) {
+       heardChoice = null; showHeard(t); $("nextBtn").disabled = true;
+       $("status").textContent = "Choose the word you heard, then press Save & next.";
+     } else {
+@@ -1175,6 +1427,7 @@ async function save(name){
+   if (!put.ok) throw new Error("upload failed (" + put.status + ")");
+ }
+ $("nextBtn").onclick = async () => {
++  if (prac) { finishPractice(); return; }
+   const name = fileName(speaker, TR[idx]);
+   $("nextBtn").disabled = true; $("status").textContent = "Saving…";
+   try { await save(name); }
+diff --git a/lambda/assess.py b/lambda/assess.py
+index 14886a7..fff74d8 100644
+--- a/lambda/assess.py
++++ b/lambda/assess.py
+@@ -31,7 +31,7 @@ LOCALE = os.environ.get("LOCALE", "en-GB")
+ 
+ SPEAKERS = {"S1", "S2", "S3", "S4", "N1"}  # N1 = ネイティブ見本
+ SPEAKERS |= {f"J{i}" for i in range(1, 9)} | {"JN"}  # 日本語版：学習者 J1〜J8、日本語の見本 JN
+-NAME = re.compile(r"^[0-9]{1,3}[ABCDELNS]-[a-z0-9]+(-[a-z0-9]+){0,7}$")  # 例：1A-stop、2B-must-have-bought、1S-s01
++NAME = re.compile(r"^[0-9]{1,3}[ABCDEFGHLNRS]-[a-z0-9]+(-[a-z0-9]+){0,7}$")  # 例：1A-stop、2B-must-have-bought、1S-s01、11F-kitte-a1（発音練習）。R・G・H は STEP 6 と上級3
+ TEXT = re.compile(r"^[A-Za-z',.?! ]{1,120}$")  # 単語・フレーズ・文（STEP 5）
+ # 日本語版：ひらがな・カタカナ・漢字・長音・句読点
+ TEXT_JA = re.compile(r"^[\u3040-\u30ff\u4e00-\u9fff\u3000-\u303f\uff01-\uff5e ]{1,80}$")
+diff --git a/lambda/upload_url.py b/lambda/upload_url.py
+index 673bf47..d8df461 100644
+--- a/lambda/upload_url.py
++++ b/lambda/upload_url.py
+@@ -22,7 +22,7 @@ TOKEN = os.environ["TOKEN"]
+ SPEAKERS = {"S1", "S2", "S3", "S4", "N1"}  # N1 = ネイティブ見本
+ SPEAKERS |= {f"J{i}" for i in range(1, 9)} | {"JN"}  # 日本語版：学習者 J1〜J8、日本語の見本 JN
+ # 資料の形式「実験番号 + 録音パターン - 単語」例：1A-stop、1B-must-have-bought
+-NAME = re.compile(r"^[0-9]{1,3}[ABCDELNS]-[a-z0-9]+(-[a-z0-9]+){0,7}$")  # 例：1A-stop、2B-must-have-bought、1S-s01
++NAME = re.compile(r"^[0-9]{1,3}[ABCDEFGHLNRS]-[a-z0-9]+(-[a-z0-9]+){0,7}$")  # 例：1A-stop、2B-must-have-bought、1S-s01、11F-kitte-a1（発音練習）。R・G・H は STEP 6 と上級3
+ # JSON：知覚実験の結果（例：1P-ar）、アンケート（例：1Q-survey）、録音ごとの記録（例：1M-stop-c）
+ NAME_JSON = re.compile(r"^[0-9]{1,3}[PQM]-[a-z0-9]+(-[a-z0-9]+){0,8}$")
+ JSON_FOLDER = {"P": "perception", "Q": "survey", "M": "meta"}

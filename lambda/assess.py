@@ -31,7 +31,7 @@ LOCALE = os.environ.get("LOCALE", "en-GB")
 
 SPEAKERS = {"S1", "S2", "S3", "S4", "N1"}  # N1 = ネイティブ見本
 SPEAKERS |= {f"J{i}" for i in range(1, 9)} | {"JN"}  # 日本語版：学習者 J1〜J8、日本語の見本 JN
-NAME = re.compile(r"^[0-9]{1,3}[ABCDELNS]-[a-z0-9]+(-[a-z0-9]+){0,7}$")  # 例：1A-stop、2B-must-have-bought、1S-s01
+NAME = re.compile(r"^[0-9]{1,3}[ABCDEFGHLNRS]-[a-z0-9]+(-[a-z0-9]+){0,7}$")  # 例：1A-stop、2B-must-have-bought、1S-s01、11F-kitte-a1（発音練習）。R・G・H は STEP 6 と上級3
 TEXT = re.compile(r"^[A-Za-z',.?! ]{1,120}$")  # 単語・フレーズ・文（STEP 5）
 # 日本語版：ひらがな・カタカナ・漢字・長音・句読点
 TEXT_JA = re.compile(r"^[\u3040-\u30ff\u4e00-\u9fff\u3000-\u303f\uff01-\uff5e ]{1,80}$")
